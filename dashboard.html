@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لوحة التحكم</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📊 لوحة التحكم</h1>
+            <div>
+                <span id="adminName"></span>
+                <button id="logoutBtn" class="logout-btn">تسجيل خروج</button>
+            </div>
+        </header>
+        <div class="dashboard-stats">
+            <div class="stat-card">
+                <h3>عدد الأصناف</h3>
+                <p id="totalItems">0</p>
+            </div>
+        </div>
+        <div class="admin-actions">
+            <button id="addItemBtn" class="add-btn">➕ إضافة صنف جديد</button>
+        </div>
+        <div id="menuTable" class="menu-table">
+            <div class="loading">جاري التحميل...</div>
+        </div>
+    </div>
+    <div id="itemModal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h3 id="modalTitle">إضافة صنف جديد</h3>
+            <form id="itemForm" enctype="multipart/form-data">
+                <input type="hidden" id="itemId">
+                <input type="text" id="itemName" placeholder="الاسم" required>
+                <textarea id="itemDesc" placeholder="الوصف"></textarea>
+                <input type="number" id="itemPrice" placeholder="السعر" step="0.01" required>
+                <input type="text" id="itemCategory" placeholder="التصنيف">
+                <div class="file-input-container">
+                    <label for="itemImage" class="file-label">📷 اختر صورة</label>
+                    <input type="file" id="itemImage" accept="image/*">
+                    <div id="imagePreview" class="image-preview"></div>
+                </div>
+                <button type="submit">حفظ</button>
+            </form>
+        </div>
+    </div>
+    <script>
+        const token = localStorage.getItem('adminToken');
+        if (!token) window.location.href = 'admin-login.html';
+        document.getElementById('adminName').innerText = localStorage.getItem('adminUsername');
+
+        document.getElementById('itemImage').addEventListener('change', function(e) {
+            const preview = document.getElementById('imagePreview');
+            preview.innerHTML = '';
+            if (this.files && this.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const img = document.createElement('img');
+                    img.src = e.target.result;
+                    img.style.maxWidth = '100%';
+                    img.style.maxHeight = '200px';
+                    img.style.marginTop = '10px';
+                    preview.appendChild(img);
+                };
+                reader.readAsDataURL(this.files[0]);
+            }
+        });
+
+        async function fetchWithAuth(url, options = {}) {
+            options.headers = { 'Authorization': `Bearer ${token}`, ...options.headers };
+            if (options.body && !(options.body instanceof FormData)) {
+                options.headers['Content-Type'] = 'application/json';
+            }
+            const response = await fetch(url, options);
+            if (response.status === 401 || response.status === 403) {
+                localStorage.clear();
+                window.location.href = 'admin-login.html';
+            }
+            return response;
+        }
+
+        async function loadStats() {
+            const response = await fetchWithAuth('/api/admin/stats');
+            const data = await response.json();
+            document.getElementById('totalItems').innerText = data.totalItems;
+        }
+
+        async function loadMenu() {
+            const response = await fetchWithAuth('/api/admin/menu');
+            const items = await response.json();
+            const container = document.getElementById('menuTable');
+            if (items.length === 0) {
+                container.innerHTML = '<div class="no-items">لا توجد أصناف</div>';
+                return;
+            }
+            container.innerHTML = `<table><thead><tr><th>ID</th><th>الاسم</th><th>السعر</th><th>التصنيف</th><th>الصورة</th><th>العمليات</th></tr></thead><tbody>
+                ${items.map(item => `<tr><td>${item.id}</td><td>${escapeHtml(item.name)}</td><td>${item.price}</td><td>${escapeHtml(item.category || '-')}</td><td>${item.image_type ? '✅' : '❌'}</td><td><button onclick="editItem(${item.id})">✏️ تعديل</button> <button onclick="deleteItem(${item.id})">🗑️ حذف</button></td></tr>`).join('')}
+            </tbody> table`;
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        window.editItem = async (id) => {
+            const response = await fetchWithAuth('/api/admin/menu');
+            const items = await response.json();
+            const item = items.find(i => i.id == id);
+            if (item) {
+                document.getElementById('modalTitle').innerText = 'تعديل صنف';
+                document.getElementById('itemId').value = item.id;
+                document.getElementById('itemName').value = item.name;
+                document.getElementById('itemDesc').value = item.description || '';
+                document.getElementById('itemPrice').value = item.price;
+                document.getElementById('itemCategory').value = item.category || '';
+                document.getElementById('imagePreview').innerHTML = '';
+                document.getElementById('itemImage').value = '';
+                document.getElementById('itemModal').style.display = 'block';
+            }
+        };
+
+        window.deleteItem = async (id) => {
+            if (confirm('هل أنت متأكد من الحذف؟')) {
+                await fetchWithAuth(`/api/admin/menu/${id}`, { method: 'DELETE' });
+                loadMenu();
+                loadStats();
+            }
+        };
+
+        document.getElementById('addItemBtn').onclick = () => {
+            document.getElementById('modalTitle').innerText = 'إضافة صنف جديد';
+            document.getElementById('itemForm').reset();
+            document.getElementById('itemId').value = '';
+            document.getElementById('imagePreview').innerHTML = '';
+            document.getElementById('itemModal').style.display = 'block';
+        };
+
+        document.getElementById('itemForm').onsubmit = async (e) => {
+            e.preventDefault();
+            const id = document.getElementById('itemId').value;
+            const formData = new FormData();
+            formData.append('name', document.getElementById('itemName').value);
+            formData.append('description', document.getElementById('itemDesc').value);
+            formData.append('price', parseFloat(document.getElementById('itemPrice').value));
+            formData.append('category', document.getElementById('itemCategory').value);
+            const imageFile = document.getElementById('itemImage').files[0];
+            if (imageFile) formData.append('image', imageFile);
+            const url = id ? `/api/admin/menu/${id}` : '/api/admin/menu';
+            const method = id ? 'PUT' : 'POST';
+            await fetchWithAuth(url, { method, body: formData });
+            document.getElementById('itemModal').style.display = 'none';
+            loadMenu();
+            loadStats();
+        };
+
+        document.querySelector('.close').onclick = () => document.getElementById('itemModal').style.display = 'none';
+        document.getElementById('logoutBtn').onclick = () => { localStorage.clear(); window.location.href = 'admin-login.html'; };
+        window.onclick = (event) => { if (event.target === document.getElementById('itemModal')) document.getElementById('itemModal').style.display = 'none'; };
+
+        loadStats();
+        loadMenu();
+    </script>
+</body>
+</html>
