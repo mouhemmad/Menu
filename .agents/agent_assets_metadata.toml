@@ -1,0 +1,8 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "B8Qpt_Lar9Lp6eOELzRjH"
+uri = "file://menuify-project.zip"
+type = "unspecified"
+title = "Menuify - Project Files"
