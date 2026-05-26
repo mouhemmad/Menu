@@ -1,53 +1,204 @@
 <!DOCTYPE html>
-<html dir="rtl" lang="ar">
+<html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>قائمة الطعام</title>
-    <link rel="stylesheet" href="style.css">
+    <title>مطعمنا</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
+            height: 100vh;
+            overflow: hidden;
+            background: #0a1a1a;
+        }
+
+        .landing {
+            position: relative;
+            width: 100%;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            padding: 40px 24px 36px;
+        }
+
+        #bg-video {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            z-index: 0;
+        }
+
+        .overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(
+                to bottom,
+                rgba(0,0,0,0.35) 0%,
+                rgba(0,0,0,0.2) 40%,
+                rgba(0,0,0,0.6) 100%
+            );
+            z-index: 1;
+        }
+
+        .top-bar {
+            position: relative;
+            z-index: 2;
+            width: 100%;
+            display: flex;
+            justify-content: center;
+        }
+
+        .logo-area {
+            position: relative;
+            z-index: 2;
+            text-align: center;
+        }
+
+        .logo-area h1 {
+            font-size: 2.4rem;
+            font-weight: 800;
+            color: #fff;
+            text-shadow: 0 2px 16px rgba(0,0,0,0.6);
+            letter-spacing: 1px;
+        }
+
+        .logo-area p {
+            color: rgba(255,255,255,0.8);
+            font-size: 1rem;
+            margin-top: 6px;
+            font-weight: 300;
+            letter-spacing: 2px;
+        }
+
+        .bottom-area {
+            position: relative;
+            z-index: 2;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .lang-buttons {
+            display: flex;
+            gap: 12px;
+            width: 100%;
+            max-width: 360px;
+        }
+
+        .lang-btn {
+            flex: 1;
+            padding: 16px;
+            border-radius: 14px;
+            border: none;
+            cursor: pointer;
+            font-size: 1.1rem;
+            font-weight: 700;
+            font-family: inherit;
+            transition: all 0.2s ease;
+            background: #E8813A;
+            color: #fff;
+            letter-spacing: 0.5px;
+        }
+
+        .lang-btn:active {
+            transform: scale(0.97);
+            background: #cf6d2a;
+        }
+
+        .social-icons {
+            display: flex;
+            gap: 18px;
+            align-items: center;
+        }
+
+        .social-icons a {
+            color: rgba(255,255,255,0.85);
+            font-size: 1.4rem;
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+
+        .social-icons a:hover {
+            color: #E8813A;
+        }
+
+        .powered {
+            color: rgba(255,255,255,0.4);
+            font-size: 0.72rem;
+            letter-spacing: 1px;
+        }
+
+        .no-video-bg {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, #0e2a2a 0%, #1a4a3a 50%, #0a1a1a 100%);
+            z-index: 0;
+        }
+
+        .play-icon {
+            position: absolute;
+            z-index: 2;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: rgba(255,255,255,0.7);
+            font-size: 4rem;
+            display: none;
+            cursor: pointer;
+        }
+    </style>
 </head>
 <body>
-    <div class="container">
-        <header>
-            <h1>🍽️ قائمة طعامنا</h1>
-            <a href="admin-login.html" class="admin-link">دخول الأدمن</a>
-        </header>
-        <div id="menu-container" class="menu-grid">
-            <div class="loading">جاري تحميل القائمة...</div>
+    <div class="landing">
+        <div class="no-video-bg" id="noBg"></div>
+        <video id="bg-video" autoplay muted loop playsinline style="display:none;"></video>
+        <div class="overlay"></div>
+
+        <div class="top-bar"></div>
+
+        <div class="logo-area">
+            <h1>مطعمنا</h1>
+            <p>RESTAURANT &amp; CAFE</p>
+        </div>
+
+        <div class="bottom-area">
+            <div class="lang-buttons">
+                <button class="lang-btn" onclick="window.location.href='/menu'">العربية</button>
+                <button class="lang-btn" onclick="window.location.href='/menu'">English</button>
+            </div>
+            <div class="social-icons">
+                <a href="#"><i class="fab fa-instagram"></i></a>
+                <a href="#"><i class="fab fa-snapchat"></i></a>
+                <a href="#"><i class="fas fa-location-dot"></i></a>
+                <a href="#"><i class="fab fa-whatsapp"></i></a>
+                <a href="#"><i class="fab fa-facebook"></i></a>
+            </div>
+            <span class="powered">POWERED BY REPLIT</span>
         </div>
     </div>
+
     <script>
-        async function loadMenu() {
+        (async () => {
             try {
-                const response = await fetch('/api/menu');
-                const items = await response.json();
-                const container = document.getElementById('menu-container');
-                if (items.length === 0) {
-                    container.innerHTML = '<div class="no-items">لا توجد أصناف حالياً</div>';
-                    return;
+                const res = await fetch('/api/settings');
+                const data = await res.json();
+                if (data.hasVideo && data.videoUrl) {
+                    const vid = document.getElementById('bg-video');
+                    vid.src = data.videoUrl;
+                    vid.style.display = 'block';
+                    document.getElementById('noBg').style.display = 'none';
                 }
-                container.innerHTML = items.map(item => `
-                    <div class="menu-card">
-                        ${item.image_type ? 
-                            `<img src="/api/image/${item.id}" alt="${item.name}" class="menu-img">` : 
-                            `<div class="no-img">📷 لا توجد صورة</div>`
-                        }
-                        <h3>${escapeHtml(item.name)}</h3>
-                        <p>${escapeHtml(item.description || '')}</p>
-                        <div class="price">💰 ${item.price} ريال</div>
-                        <small>${escapeHtml(item.category || 'عام')}</small>
-                    </div>
-                `).join('');
-            } catch (error) {
-                document.getElementById('menu-container').innerHTML = '<div class="error">خطأ في تحميل القائمة</div>';
-            }
-        }
-        function escapeHtml(text) {
-            const div = document.createElement('div');
-            div.textContent = text;
-            return div.innerHTML;
-        }
-        loadMenu();
+            } catch (e) {}
+        })();
     </script>
 </body>
 </html>

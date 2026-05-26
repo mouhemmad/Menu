@@ -1,169 +1,872 @@
 <!DOCTYPE html>
-<html dir="rtl" lang="ar">
+<html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>لوحة التحكم</title>
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
+            background: #f5f5f5;
+            direction: rtl;
+            color: #1a1a1a;
+        }
+
+        /* HEADER */
+        .dash-header {
+            background: #1a5252;
+            padding: 16px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 50;
+        }
+
+        .dash-header h1 {
+            color: #fff;
+            font-size: 1.1rem;
+            font-weight: 700;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .admin-name {
+            color: rgba(255,255,255,0.8);
+            font-size: 0.85rem;
+        }
+
+        .logout-btn {
+            background: rgba(255,255,255,0.15);
+            color: #fff;
+            border: none;
+            padding: 8px 14px;
+            border-radius: 8px;
+            font-size: 0.82rem;
+            cursor: pointer;
+            font-family: inherit;
+            transition: background 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .logout-btn:hover { background: rgba(255,255,255,0.25); }
+
+        /* CONTENT */
+        .dash-content {
+            padding: 20px 16px;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        /* STAT CARD */
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: #fff;
+            border-radius: 16px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+        }
+
+        .stat-card .stat-icon {
+            width: 44px;
+            height: 44px;
+            background: #fff6f0;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 10px;
+        }
+
+        .stat-card .stat-icon i {
+            font-size: 1.2rem;
+            color: #E8813A;
+        }
+
+        .stat-card .stat-val {
+            font-size: 2rem;
+            font-weight: 800;
+            color: #1a1a1a;
+        }
+
+        .stat-card .stat-label {
+            font-size: 0.8rem;
+            color: #888;
+            margin-top: 2px;
+        }
+
+        /* SECTION CARD */
+        .section-card {
+            background: #fff;
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 16px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+        }
+
+        .section-card h3 {
+            font-size: 1rem;
+            font-weight: 700;
+            color: #1a1a1a;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .section-card h3 i { color: #E8813A; }
+
+        /* VIDEO UPLOAD */
+        .video-upload-area {
+            border: 2px dashed #E8813A;
+            border-radius: 14px;
+            padding: 30px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: background 0.2s;
+            position: relative;
+        }
+
+        .video-upload-area:hover { background: #fff6f0; }
+
+        .video-upload-area input[type=file] {
+            position: absolute;
+            inset: 0;
+            opacity: 0;
+            cursor: pointer;
+        }
+
+        .video-upload-area i {
+            font-size: 2rem;
+            color: #E8813A;
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        .video-upload-area p {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .video-upload-area small {
+            color: #aaa;
+            font-size: 0.78rem;
+            display: block;
+            margin-top: 4px;
+        }
+
+        .video-status {
+            margin-top: 12px;
+            padding: 10px 14px;
+            border-radius: 10px;
+            font-size: 0.85rem;
+            display: none;
+        }
+
+        .video-status.success {
+            background: #f0fff0;
+            border: 1px solid #c3e6c3;
+            color: #2e7d32;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .video-status.error {
+            background: #fff0f0;
+            border: 1px solid #fcc;
+            color: #c0392b;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .video-progress {
+            margin-top: 12px;
+            display: none;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background: #e0e0e0;
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: #E8813A;
+            width: 0%;
+            transition: width 0.3s;
+        }
+
+        .progress-text {
+            font-size: 0.8rem;
+            color: #888;
+            margin-top: 6px;
+            text-align: center;
+        }
+
+        /* ADD ITEM BUTTON */
+        .add-item-btn {
+            width: 100%;
+            padding: 14px;
+            background: #E8813A;
+            color: #fff;
+            border: none;
+            border-radius: 12px;
+            font-size: 0.95rem;
+            font-weight: 700;
+            font-family: inherit;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin-bottom: 16px;
+            transition: background 0.2s;
+        }
+
+        .add-item-btn:hover { background: #cf6d2a; }
+
+        /* ITEMS LIST */
+        .items-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .item-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px;
+            background: #fafafa;
+            border-radius: 12px;
+            border: 1px solid #f0f0f0;
+        }
+
+        .item-thumb {
+            width: 56px;
+            height: 56px;
+            border-radius: 10px;
+            background: #e8e0d8;
+            object-fit: cover;
+            flex-shrink: 0;
+        }
+
+        .item-thumb-placeholder {
+            width: 56px;
+            height: 56px;
+            border-radius: 10px;
+            background: #e8e0d8;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #bbb;
+            font-size: 1.2rem;
+            flex-shrink: 0;
+        }
+
+        .item-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .item-info .name {
+            font-weight: 700;
+            font-size: 0.9rem;
+            color: #1a1a1a;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .item-info .meta {
+            font-size: 0.78rem;
+            color: #888;
+            margin-top: 2px;
+        }
+
+        .item-info .price {
+            font-size: 0.82rem;
+            color: #E8813A;
+            font-weight: 600;
+            margin-top: 2px;
+        }
+
+        .item-actions {
+            display: flex;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+
+        .action-btn {
+            width: 34px;
+            height: 34px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.85rem;
+            transition: all 0.2s;
+        }
+
+        .edit-btn { background: #e8f0fe; color: #1a73e8; }
+        .edit-btn:hover { background: #d2e3fc; }
+        .del-btn { background: #fce8e6; color: #d93025; }
+        .del-btn:hover { background: #f5c6c4; }
+
+        /* MODAL */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 200;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .modal-overlay.open { display: flex; }
+
+        .modal-box {
+            background: #fff;
+            border-radius: 20px;
+            padding: 24px;
+            width: 100%;
+            max-width: 440px;
+            max-height: 90vh;
+            overflow-y: auto;
+            animation: fadeIn 0.2s ease;
+        }
+
+        @keyframes fadeIn { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
+
+        .modal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+
+        .modal-header h3 {
+            font-size: 1.1rem;
+            font-weight: 700;
+        }
+
+        .modal-close-btn {
+            width: 32px;
+            height: 32px;
+            background: #f0f0f0;
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .form-group {
+            margin-bottom: 14px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: #555;
+            margin-bottom: 6px;
+        }
+
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 11px 14px;
+            border: 1.5px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 0.9rem;
+            font-family: inherit;
+            outline: none;
+            transition: border-color 0.2s;
+            direction: rtl;
+            color: #1a1a1a;
+            background: #fff;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus,
+        .form-group select:focus {
+            border-color: #E8813A;
+        }
+
+        .form-group textarea { resize: vertical; min-height: 80px; }
+
+        .file-upload-area {
+            border: 2px dashed #ddd;
+            border-radius: 10px;
+            padding: 18px;
+            text-align: center;
+            cursor: pointer;
+            position: relative;
+            transition: border-color 0.2s;
+        }
+
+        .file-upload-area:hover { border-color: #E8813A; }
+
+        .file-upload-area input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+
+        .file-upload-area i { font-size: 1.4rem; color: #ccc; margin-bottom: 6px; display: block; }
+        .file-upload-area p { font-size: 0.82rem; color: #aaa; }
+
+        .img-preview {
+            margin-top: 10px;
+            display: none;
+        }
+
+        .img-preview img {
+            width: 100%;
+            max-height: 160px;
+            object-fit: cover;
+            border-radius: 10px;
+        }
+
+        .modal-save-btn {
+            width: 100%;
+            padding: 13px;
+            background: #E8813A;
+            color: #fff;
+            border: none;
+            border-radius: 12px;
+            font-size: 0.95rem;
+            font-weight: 700;
+            font-family: inherit;
+            cursor: pointer;
+            margin-top: 6px;
+            transition: background 0.2s;
+        }
+
+        .modal-save-btn:hover { background: #cf6d2a; }
+
+        .no-items-msg {
+            text-align: center;
+            padding: 40px 20px;
+            color: #aaa;
+            font-size: 0.9rem;
+        }
+
+        .no-items-msg i { font-size: 2rem; display: block; margin-bottom: 10px; color: #ddd; }
+
+        .loading-msg {
+            text-align: center;
+            padding: 30px;
+            color: #aaa;
+            font-size: 0.9rem;
+        }
+
+        .current-video-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 14px;
+            background: #f0fff0;
+            border: 1px solid #c3e6c3;
+            border-radius: 10px;
+            margin-bottom: 12px;
+            font-size: 0.85rem;
+            color: #2e7d32;
+        }
+
+        .current-video-row i { color: #E8813A; }
+
+        .view-menu-link {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            color: #E8813A;
+            font-size: 0.85rem;
+            text-decoration: none;
+            font-weight: 600;
+            margin-top: 12px;
+            justify-content: center;
+        }
+    </style>
 </head>
 <body>
-    <div class="container">
-        <header>
-            <h1>📊 لوحة التحكم</h1>
-            <div>
-                <span id="adminName"></span>
-                <button id="logoutBtn" class="logout-btn">تسجيل خروج</button>
-            </div>
-        </header>
-        <div class="dashboard-stats">
-            <div class="stat-card">
-                <h3>عدد الأصناف</h3>
-                <p id="totalItems">0</p>
-            </div>
+
+<header class="dash-header">
+    <h1><i class="fas fa-sliders" style="color:#E8813A;margin-left:8px;"></i>لوحة التحكم</h1>
+    <div class="header-right">
+        <span class="admin-name" id="adminName"></span>
+        <button class="logout-btn" onclick="logout()">
+            <i class="fas fa-right-from-bracket"></i>
+            خروج
+        </button>
+    </div>
+</header>
+
+<div class="dash-content">
+
+    <!-- STATS -->
+    <div class="stats-row">
+        <div class="stat-card">
+            <div class="stat-icon"><i class="fas fa-utensils"></i></div>
+            <div class="stat-val" id="totalItems">-</div>
+            <div class="stat-label">عدد الاصناف</div>
         </div>
-        <div class="admin-actions">
-            <button id="addItemBtn" class="add-btn">➕ إضافة صنف جديد</button>
-        </div>
-        <div id="menuTable" class="menu-table">
-            <div class="loading">جاري التحميل...</div>
+        <div class="stat-card">
+            <div class="stat-icon"><i class="fas fa-video"></i></div>
+            <div class="stat-val" id="videoStatus">-</div>
+            <div class="stat-label">فيديو الواجهة</div>
         </div>
     </div>
-    <div id="itemModal" class="modal">
-        <div class="modal-content">
-            <span class="close">&times;</span>
-            <h3 id="modalTitle">إضافة صنف جديد</h3>
-            <form id="itemForm" enctype="multipart/form-data">
-                <input type="hidden" id="itemId">
-                <input type="text" id="itemName" placeholder="الاسم" required>
-                <textarea id="itemDesc" placeholder="الوصف"></textarea>
-                <input type="number" id="itemPrice" placeholder="السعر" step="0.01" required>
-                <input type="text" id="itemCategory" placeholder="التصنيف">
-                <div class="file-input-container">
-                    <label for="itemImage" class="file-label">📷 اختر صورة</label>
-                    <input type="file" id="itemImage" accept="image/*">
-                    <div id="imagePreview" class="image-preview"></div>
+
+    <!-- VIDEO UPLOAD -->
+    <div class="section-card">
+        <h3><i class="fas fa-video"></i>فيديو الواجهة الرئيسية</h3>
+
+        <div class="current-video-row" id="currentVideoRow" style="display:none;">
+            <i class="fas fa-circle-check"></i>
+            <span>يوجد فيديو مرفوع حالياً</span>
+            <a href="/" target="_blank" style="margin-right:auto;color:#2e7d32;font-size:0.8rem;text-decoration:none;">
+                <i class="fas fa-eye"></i> عرض
+            </a>
+        </div>
+
+        <div class="video-upload-area" id="videoUploadArea">
+            <input type="file" id="videoFile" accept="video/*" onchange="uploadVideo()">
+            <i class="fas fa-cloud-arrow-up"></i>
+            <p>اضغط لرفع فيديو جديد</p>
+            <small>MP4, MOV, AVI — بحد اقصى 500MB</small>
+        </div>
+
+        <div class="video-progress" id="videoProgress">
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+            <div class="progress-text" id="progressText">جاري الرفع...</div>
+        </div>
+
+        <div class="video-status" id="videoStatusMsg"></div>
+
+        <a href="/menu" target="_blank" class="view-menu-link">
+            <i class="fas fa-external-link-alt"></i>
+            عرض القائمة
+        </a>
+    </div>
+
+    <!-- MENU ITEMS -->
+    <div class="section-card">
+        <h3><i class="fas fa-list"></i>ادارة الاصناف</h3>
+
+        <button class="add-item-btn" onclick="openItemModal()">
+            <i class="fas fa-plus"></i>
+            اضافة صنف جديد
+        </button>
+
+        <div class="items-list" id="itemsList">
+            <div class="loading-msg"><i class="fas fa-spinner fa-spin"></i> جاري التحميل...</div>
+        </div>
+    </div>
+</div>
+
+<!-- ITEM MODAL -->
+<div class="modal-overlay" id="itemModalOverlay" onclick="closeItemModalOnBg(event)">
+    <div class="modal-box">
+        <div class="modal-header">
+            <h3 id="modalTitle">اضافة صنف</h3>
+            <button class="modal-close-btn" onclick="closeItemModal()">
+                <i class="fas fa-xmark"></i>
+            </button>
+        </div>
+
+        <form id="itemForm" onsubmit="saveItem(event)">
+            <input type="hidden" id="itemId">
+
+            <div class="form-group">
+                <label>اسم الصنف *</label>
+                <input type="text" id="itemName" placeholder="مثال: حمص شوندر" required>
+            </div>
+
+            <div class="form-group">
+                <label>الوصف</label>
+                <textarea id="itemDesc" placeholder="وصف الصنف (اختياري)"></textarea>
+            </div>
+
+            <div class="form-group">
+                <label>السعر (IQD) *</label>
+                <input type="number" id="itemPrice" placeholder="6000" min="0" step="any" required>
+            </div>
+
+            <div class="form-group">
+                <label>التصنيف</label>
+                <input type="text" id="itemCategory" placeholder="مثال: مقبلات باردة">
+            </div>
+
+            <div class="form-group">
+                <label>صورة الصنف</label>
+                <div class="file-upload-area">
+                    <input type="file" id="itemImage" accept="image/*" onchange="previewImage(this)">
+                    <i class="fas fa-image"></i>
+                    <p>اضغط لاختيار صورة</p>
                 </div>
-                <button type="submit">حفظ</button>
-            </form>
-        </div>
+                <div class="img-preview" id="imgPreview">
+                    <img id="previewImg" src="" alt="">
+                </div>
+            </div>
+
+            <button type="submit" class="modal-save-btn" id="saveBtn">حفظ</button>
+        </form>
     </div>
-    <script>
-        const token = localStorage.getItem('adminToken');
-        if (!token) window.location.href = 'admin-login.html';
-        document.getElementById('adminName').innerText = localStorage.getItem('adminUsername');
+</div>
 
-        document.getElementById('itemImage').addEventListener('change', function(e) {
-            const preview = document.getElementById('imagePreview');
-            preview.innerHTML = '';
-            if (this.files && this.files[0]) {
-                const reader = new FileReader();
-                reader.onload = function(e) {
-                    const img = document.createElement('img');
-                    img.src = e.target.result;
-                    img.style.maxWidth = '100%';
-                    img.style.maxHeight = '200px';
-                    img.style.marginTop = '10px';
-                    preview.appendChild(img);
-                };
-                reader.readAsDataURL(this.files[0]);
-            }
-        });
+<script>
+    const token = localStorage.getItem('adminToken');
+    if (!token) window.location.href = '/admin';
+    document.getElementById('adminName').textContent = localStorage.getItem('adminUsername') || '';
 
-        async function fetchWithAuth(url, options = {}) {
-            options.headers = { 'Authorization': `Bearer ${token}`, ...options.headers };
-            if (options.body && !(options.body instanceof FormData)) {
-                options.headers['Content-Type'] = 'application/json';
-            }
-            const response = await fetch(url, options);
-            if (response.status === 401 || response.status === 403) {
-                localStorage.clear();
-                window.location.href = 'admin-login.html';
-            }
-            return response;
+    async function api(url, options = {}) {
+        options.headers = { 'Authorization': `Bearer ${token}`, ...options.headers };
+        if (options.body && !(options.body instanceof FormData)) {
+            options.headers['Content-Type'] = 'application/json';
         }
-
-        async function loadStats() {
-            const response = await fetchWithAuth('/api/admin/stats');
-            const data = await response.json();
-            document.getElementById('totalItems').innerText = data.totalItems;
+        const res = await fetch(url, options);
+        if (res.status === 401 || res.status === 403) {
+            localStorage.clear();
+            window.location.href = '/admin';
         }
+        return res;
+    }
 
-        async function loadMenu() {
-            const response = await fetchWithAuth('/api/admin/menu');
-            const items = await response.json();
-            const container = document.getElementById('menuTable');
+    function logout() {
+        localStorage.clear();
+        window.location.href = '/admin';
+    }
+
+    async function loadStats() {
+        try {
+            const res = await api('/api/admin/stats');
+            const data = await res.json();
+            document.getElementById('totalItems').textContent = data.totalItems;
+        } catch (e) {}
+    }
+
+    async function checkVideo() {
+        try {
+            const res = await fetch('/api/settings');
+            const data = await res.json();
+            document.getElementById('videoStatus').textContent = data.hasVideo ? 'مرفوع' : 'لا يوجد';
+            document.getElementById('currentVideoRow').style.display = data.hasVideo ? 'flex' : 'none';
+        } catch (e) {}
+    }
+
+    async function loadItems() {
+        const list = document.getElementById('itemsList');
+        try {
+            const res = await api('/api/admin/menu');
+            const items = await res.json();
             if (items.length === 0) {
-                container.innerHTML = '<div class="no-items">لا توجد أصناف</div>';
+                list.innerHTML = `<div class="no-items-msg"><i class="fas fa-plate-wheat"></i>لا توجد اصناف بعد</div>`;
                 return;
             }
-            container.innerHTML = `<table><thead><tr><th>ID</th><th>الاسم</th><th>السعر</th><th>التصنيف</th><th>الصورة</th><th>العمليات</th></tr></thead><tbody>
-                ${items.map(item => `<tr><td>${item.id}</td><td>${escapeHtml(item.name)}</td><td>${item.price}</td><td>${escapeHtml(item.category || '-')}</td><td>${item.image_type ? '✅' : '❌'}</td><td><button onclick="editItem(${item.id})">✏️ تعديل</button> <button onclick="deleteItem(${item.id})">🗑️ حذف</button></td></tr>`).join('')}
-            </tbody> table`;
+            list.innerHTML = items.map(item => `
+                <div class="item-row">
+                    ${item.image_url
+                        ? `<img src="${item.image_url}" class="item-thumb" alt="${escHtml(item.name)}">`
+                        : `<div class="item-thumb-placeholder"><i class="fas fa-utensils"></i></div>`
+                    }
+                    <div class="item-info">
+                        <div class="name">${escHtml(item.name)}</div>
+                        <div class="meta">${escHtml(item.category || 'عام')}</div>
+                        <div class="price">IQD ${Number(item.price).toLocaleString()}</div>
+                    </div>
+                    <div class="item-actions">
+                        <button class="action-btn edit-btn" onclick="editItem(${item.id})" title="تعديل">
+                            <i class="fas fa-pen"></i>
+                        </button>
+                        <button class="action-btn del-btn" onclick="deleteItem(${item.id})" title="حذف">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        } catch (e) {
+            list.innerHTML = `<div class="no-items-msg">خطأ في التحميل</div>`;
         }
+    }
 
-        function escapeHtml(text) {
-            const div = document.createElement('div');
-            div.textContent = text;
-            return div.innerHTML;
-        }
+    async function uploadVideo() {
+        const file = document.getElementById('videoFile').files[0];
+        if (!file) return;
 
-        window.editItem = async (id) => {
-            const response = await fetchWithAuth('/api/admin/menu');
-            const items = await response.json();
-            const item = items.find(i => i.id == id);
-            if (item) {
-                document.getElementById('modalTitle').innerText = 'تعديل صنف';
-                document.getElementById('itemId').value = item.id;
-                document.getElementById('itemName').value = item.name;
-                document.getElementById('itemDesc').value = item.description || '';
-                document.getElementById('itemPrice').value = item.price;
-                document.getElementById('itemCategory').value = item.category || '';
-                document.getElementById('imagePreview').innerHTML = '';
-                document.getElementById('itemImage').value = '';
-                document.getElementById('itemModal').style.display = 'block';
+        const progress = document.getElementById('videoProgress');
+        const fill = document.getElementById('progressFill');
+        const progressText = document.getElementById('progressText');
+        const statusMsg = document.getElementById('videoStatusMsg');
+
+        progress.style.display = 'block';
+        statusMsg.className = 'video-status';
+        statusMsg.style.display = 'none';
+        fill.style.width = '0%';
+
+        const formData = new FormData();
+        formData.append('video', file);
+
+        const xhr = new XMLHttpRequest();
+        xhr.open('POST', '/api/admin/video');
+        xhr.setRequestHeader('Authorization', `Bearer ${token}`);
+
+        xhr.upload.onprogress = (e) => {
+            if (e.lengthComputable) {
+                const pct = Math.round((e.loaded / e.total) * 100);
+                fill.style.width = pct + '%';
+                progressText.textContent = `جاري الرفع... ${pct}%`;
             }
         };
 
-        window.deleteItem = async (id) => {
-            if (confirm('هل أنت متأكد من الحذف؟')) {
-                await fetchWithAuth(`/api/admin/menu/${id}`, { method: 'DELETE' });
-                loadMenu();
-                loadStats();
+        xhr.onload = () => {
+            progress.style.display = 'none';
+            if (xhr.status === 200) {
+                statusMsg.className = 'video-status success';
+                statusMsg.innerHTML = '<i class="fas fa-circle-check"></i> تم رفع الفيديو بنجاح';
+                statusMsg.style.display = 'flex';
+                document.getElementById('currentVideoRow').style.display = 'flex';
+                document.getElementById('videoStatus').textContent = 'مرفوع';
+            } else {
+                statusMsg.className = 'video-status error';
+                statusMsg.innerHTML = '<i class="fas fa-triangle-exclamation"></i> فشل رفع الفيديو';
+                statusMsg.style.display = 'flex';
             }
         };
 
-        document.getElementById('addItemBtn').onclick = () => {
-            document.getElementById('modalTitle').innerText = 'إضافة صنف جديد';
-            document.getElementById('itemForm').reset();
-            document.getElementById('itemId').value = '';
-            document.getElementById('imagePreview').innerHTML = '';
-            document.getElementById('itemModal').style.display = 'block';
+        xhr.onerror = () => {
+            progress.style.display = 'none';
+            statusMsg.className = 'video-status error';
+            statusMsg.innerHTML = '<i class="fas fa-triangle-exclamation"></i> خطأ في الاتصال';
+            statusMsg.style.display = 'flex';
         };
 
-        document.getElementById('itemForm').onsubmit = async (e) => {
-            e.preventDefault();
-            const id = document.getElementById('itemId').value;
-            const formData = new FormData();
-            formData.append('name', document.getElementById('itemName').value);
-            formData.append('description', document.getElementById('itemDesc').value);
-            formData.append('price', parseFloat(document.getElementById('itemPrice').value));
-            formData.append('category', document.getElementById('itemCategory').value);
-            const imageFile = document.getElementById('itemImage').files[0];
-            if (imageFile) formData.append('image', imageFile);
+        xhr.send(formData);
+    }
+
+    let editingItems = [];
+
+    function openItemModal(item = null) {
+        document.getElementById('modalTitle').textContent = item ? 'تعديل صنف' : 'اضافة صنف جديد';
+        document.getElementById('itemId').value = item ? item.id : '';
+        document.getElementById('itemName').value = item ? item.name : '';
+        document.getElementById('itemDesc').value = item ? (item.description || '') : '';
+        document.getElementById('itemPrice').value = item ? item.price : '';
+        document.getElementById('itemCategory').value = item ? (item.category || '') : '';
+        document.getElementById('itemImage').value = '';
+        document.getElementById('imgPreview').style.display = 'none';
+        document.getElementById('itemModalOverlay').classList.add('open');
+        document.body.style.overflow = 'hidden';
+    }
+
+    async function editItem(id) {
+        try {
+            const res = await api('/api/admin/menu');
+            const items = await res.json();
+            const item = items.find(i => i.id === id);
+            if (item) openItemModal(item);
+        } catch (e) {}
+    }
+
+    async function deleteItem(id) {
+        if (!confirm('هل انت متاكد من حذف هذا الصنف؟')) return;
+        try {
+            await api(`/api/admin/menu/${id}`, { method: 'DELETE' });
+            loadItems();
+            loadStats();
+        } catch (e) {}
+    }
+
+    function closeItemModal() {
+        document.getElementById('itemModalOverlay').classList.remove('open');
+        document.body.style.overflow = '';
+    }
+
+    function closeItemModalOnBg(e) {
+        if (e.target === document.getElementById('itemModalOverlay')) closeItemModal();
+    }
+
+    async function saveItem(e) {
+        e.preventDefault();
+        const id = document.getElementById('itemId').value;
+        const saveBtn = document.getElementById('saveBtn');
+        saveBtn.textContent = 'جاري الحفظ...';
+        saveBtn.disabled = true;
+
+        const formData = new FormData();
+        formData.append('name', document.getElementById('itemName').value);
+        formData.append('description', document.getElementById('itemDesc').value);
+        formData.append('price', parseFloat(document.getElementById('itemPrice').value));
+        formData.append('category', document.getElementById('itemCategory').value || 'عام');
+        const imageFile = document.getElementById('itemImage').files[0];
+        if (imageFile) formData.append('image', imageFile);
+
+        try {
             const url = id ? `/api/admin/menu/${id}` : '/api/admin/menu';
             const method = id ? 'PUT' : 'POST';
-            await fetchWithAuth(url, { method, body: formData });
-            document.getElementById('itemModal').style.display = 'none';
-            loadMenu();
+            await api(url, { method, body: formData });
+            closeItemModal();
+            loadItems();
             loadStats();
-        };
+        } catch (err) {
+            alert('خطأ في الحفظ');
+        } finally {
+            saveBtn.textContent = 'حفظ';
+            saveBtn.disabled = false;
+        }
+    }
 
-        document.querySelector('.close').onclick = () => document.getElementById('itemModal').style.display = 'none';
-        document.getElementById('logoutBtn').onclick = () => { localStorage.clear(); window.location.href = 'admin-login.html'; };
-        window.onclick = (event) => { if (event.target === document.getElementById('itemModal')) document.getElementById('itemModal').style.display = 'none'; };
+    function previewImage(input) {
+        const preview = document.getElementById('imgPreview');
+        const img = document.getElementById('previewImg');
+        if (input.files && input.files[0]) {
+            const reader = new FileReader();
+            reader.onload = e => {
+                img.src = e.target.result;
+                preview.style.display = 'block';
+            };
+            reader.readAsDataURL(input.files[0]);
+        }
+    }
 
-        loadStats();
-        loadMenu();
-    </script>
+    function escHtml(t) {
+        const d = document.createElement('div');
+        d.textContent = t || '';
+        return d.innerHTML;
+    }
+
+    loadStats();
+    loadItems();
+    checkVideo();
+</script>
 </body>
 </html>

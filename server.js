@@ -1,141 +1,227 @@
 require('dotenv').config();
 const express = require('express');
-const mysql = require('mysql2');
+const initSqlJs = require('sql.js');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const multer = require('multer');
 const path = require('path');
+const fs = require('fs');
 
 const app = express();
 app.use(express.json());
 app.use(express.static(__dirname));
-app.get('/', (req, res) => res.sendFile(path.join(__dirname, 'index.html')));
 
-// إعداد multer لرفع الملفات
-const storage = multer.memoryStorage();
-const upload = multer({ 
-    storage: storage,
-    limits: { fileSize: 5 * 1024 * 1024 },
+const JWT_SECRET = process.env.JWT_SECRET || 'secret_key_2024';
+const DATA_DIR = path.join(__dirname, 'data');
+const DB_PATH = path.join(DATA_DIR, 'restaurant.db');
+const UPLOADS_DIR = path.join(__dirname, 'uploads');
+const IMAGES_DIR = path.join(UPLOADS_DIR, 'images');
+
+[DATA_DIR, UPLOADS_DIR, IMAGES_DIR].forEach(dir => {
+    if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
+});
+
+let db;
+
+function saveDB() {
+    const data = db.export();
+    fs.writeFileSync(DB_PATH, Buffer.from(data));
+}
+
+function queryAll(sql, params = []) {
+    const stmt = db.prepare(sql);
+    if (params.length) stmt.bind(params);
+    const rows = [];
+    while (stmt.step()) rows.push(stmt.getAsObject());
+    stmt.free();
+    return rows;
+}
+
+function queryOne(sql, params = []) {
+    const stmt = db.prepare(sql);
+    if (params.length) stmt.bind(params);
+    let row = null;
+    if (stmt.step()) row = stmt.getAsObject();
+    stmt.free();
+    return row;
+}
+
+function run(sql, params = []) {
+    db.run(sql, params);
+    saveDB();
+}
+
+function lastInsertId() {
+    return db.exec('SELECT last_insert_rowid()')[0].values[0][0];
+}
+
+const imageStorage = multer.diskStorage({
+    destination: (req, file, cb) => cb(null, IMAGES_DIR),
+    filename: (req, file, cb) => cb(null, Date.now() + path.extname(file.originalname))
+});
+const uploadImage = multer({
+    storage: imageStorage,
+    limits: { fileSize: 10 * 1024 * 1024 },
     fileFilter: (req, file, cb) => {
-        const allowedTypes = /jpeg|jpg|png|gif|webp/;
-        const mimetype = allowedTypes.test(file.mimetype);
-        if (mimetype) {
-            cb(null, true);
-        } else {
-            cb(new Error('نوع المغير غير مدعوم'));
-        }
+        if (/image/.test(file.mimetype)) cb(null, true);
+        else cb(new Error('يجب أن يكون ملف صورة'));
     }
 });
 
-// اتصال قاعدة البيانات
-const db = mysql.createPool({
-    host: process.env.DB_HOST,
-    port: process.env.DB_PORT,
-    user: process.env.DB_USER,
-    password: process.env.DB_PASSWORD,
-    database: process.env.DB_NAME,
-    waitForConnections: true,
-    connectionLimit: 10,
-    ssl: { rejectUnauthorized: false }
+const videoStorage = multer.diskStorage({
+    destination: (req, file, cb) => cb(null, UPLOADS_DIR),
+    filename: (req, file, cb) => {
+        fs.readdirSync(UPLOADS_DIR).forEach(f => {
+            if (f.startsWith('menu-video')) {
+                try { fs.unlinkSync(path.join(UPLOADS_DIR, f)); } catch (e) {}
+            }
+        });
+        cb(null, 'menu-video' + path.extname(file.originalname));
+    }
+});
+const uploadVideo = multer({
+    storage: videoStorage,
+    limits: { fileSize: 500 * 1024 * 1024 },
+    fileFilter: (req, file, cb) => {
+        if (file.mimetype.startsWith('video/')) cb(null, true);
+        else cb(new Error('يجب أن يكون ملف فيديو'));
+    }
 });
 
-// التحقق من التوكن
-const authenticateToken = (req, res, next) => {
-    const authHeader = req.headers['authorization'];
-    const token = authHeader && authHeader.split(' ')[1];
+const auth = (req, res, next) => {
+    const token = req.headers['authorization']?.split(' ')[1];
     if (!token) return res.status(401).json({ error: 'غير مصرح' });
-    jwt.verify(token, process.env.JWT_SECRET, (err, user) => {
+    jwt.verify(token, JWT_SECRET, (err, user) => {
         if (err) return res.status(403).json({ error: 'توكن غير صالح' });
         req.user = user;
         next();
     });
 };
 
-// ============ API العامة ============
+app.get('/', (req, res) => res.sendFile(path.join(__dirname, 'index.html')));
+app.get('/menu', (req, res) => res.sendFile(path.join(__dirname, 'menu.html')));
+app.get('/admin', (req, res) => res.sendFile(path.join(__dirname, 'admin-login.html')));
+app.get('/admin/dashboard', (req, res) => res.sendFile(path.join(__dirname, 'dashboard.html')));
+
 app.get('/api/menu', (req, res) => {
-    db.query('SELECT id, name, description, price, category, image_type FROM menu_items ORDER BY category, name', (err, results) => {
-        if (err) return res.status(500).json({ error: err.message });
-        res.json(results);
-    });
+    const items = queryAll('SELECT id, name, description, price, category, image_url FROM menu_items ORDER BY category, name');
+    res.json(items);
 });
 
-app.get('/api/image/:id', (req, res) => {
-    db.query('SELECT image, image_type FROM menu_items WHERE id = ?', [req.params.id], (err, results) => {
-        if (err || results.length === 0 || !results[0].image) {
-            return res.status(404).send('صورة غير موجودة');
+app.get('/api/settings', (req, res) => {
+    const setting = queryOne("SELECT value FROM settings WHERE key = 'video_filename'");
+    let hasVideo = false;
+    let videoUrl = null;
+    if (setting) {
+        const vpath = path.join(UPLOADS_DIR, setting.value);
+        if (fs.existsSync(vpath)) {
+            hasVideo = true;
+            videoUrl = '/uploads/' + setting.value;
         }
-        res.set('Content-Type', results[0].image_type);
-        res.send(results[0].image);
-    });
+    }
+    res.json({ hasVideo, videoUrl });
 });
 
-// ============ API الأدمن ============
 app.post('/api/admin/login', (req, res) => {
     const { username, password } = req.body;
-    db.query('SELECT * FROM admin_users WHERE username = ?', [username], async (err, results) => {
-        if (err) return res.status(500).json({ error: err.message });
-        if (results.length === 0) return res.status(401).json({ error: 'بيانات دخول خاطئة' });
-        const valid = await bcrypt.compare(password, results[0].password_hash);
-        if (!valid) return res.status(401).json({ error: 'بيانات دخول خاطئة' });
-        const token = jwt.sign({ id: results[0].id, username }, process.env.JWT_SECRET, { expiresIn: '24h' });
-        res.json({ token, username });
-    });
-});
-
-app.get('/api/admin/stats', authenticateToken, (req, res) => {
-    db.query('SELECT COUNT(*) as totalItems FROM menu_items', (err, countResult) => {
-        if (err) return res.status(500).json({ error: err.message });
-        res.json({ totalItems: countResult[0].totalItems });
-    });
-});
-
-app.get('/api/admin/menu', authenticateToken, (req, res) => {
-    db.query('SELECT id, name, description, price, category, image_type FROM menu_items ORDER BY id', (err, results) => {
-        if (err) return res.status(500).json({ error: err.message });
-        res.json(results);
-    });
-});
-
-app.post('/api/admin/menu', authenticateToken, upload.single('image'), (req, res) => {
-    const { name, description, price, category } = req.body;
-    const image = req.file ? req.file.buffer : null;
-    const image_type = req.file ? req.file.mimetype : null;
-    db.query(
-        'INSERT INTO menu_items (name, description, price, category, image, image_type) VALUES (?, ?, ?, ?, ?, ?)',
-        [name, description, price, category, image, image_type],
-        (err, result) => {
-            if (err) return res.status(500).json({ error: err.message });
-            res.json({ id: result.insertId, message: 'تمت الإضافة بنجاح' });
-        }
-    );
-});
-
-app.put('/api/admin/menu/:id', authenticateToken, upload.single('image'), (req, res) => {
-    const { name, description, price, category } = req.body;
-    const id = req.params.id;
-    if (req.file) {
-        db.query('UPDATE menu_items SET name=?, description=?, price=?, category=?, image=?, image_type=? WHERE id=?',
-            [name, description, price, category, req.file.buffer, req.file.mimetype, id], (err) => {
-            if (err) return res.status(500).json({ error: err.message });
-            res.json({ message: 'تم التحديث بنجاح' });
-        });
-    } else {
-        db.query('UPDATE menu_items SET name=?, description=?, price=?, category=? WHERE id=?',
-            [name, description, price, category, id], (err) => {
-            if (err) return res.status(500).json({ error: err.message });
-            res.json({ message: 'تم التحديث بنجاح' });
-        });
+    const user = queryOne('SELECT * FROM admin_users WHERE username = ?', [username]);
+    if (!user || !bcrypt.compareSync(password, user.password_hash)) {
+        return res.status(401).json({ error: 'بيانات دخول خاطئة' });
     }
+    const token = jwt.sign({ id: user.id, username }, JWT_SECRET, { expiresIn: '24h' });
+    res.json({ token, username });
 });
 
-app.delete('/api/admin/menu/:id', authenticateToken, (req, res) => {
-    db.query('DELETE FROM menu_items WHERE id=?', [req.params.id], (err) => {
-        if (err) return res.status(500).json({ error: err.message });
-        res.json({ message: 'تم الحذف بنجاح' });
-    });
+app.get('/api/admin/stats', auth, (req, res) => {
+    const count = queryOne('SELECT COUNT(*) as total FROM menu_items');
+    res.json({ totalItems: count.total });
 });
 
-const PORT = process.env.PORT || 3000;
-app.listen(PORT, () => {
-    console.log(`✅ السيرفر شغال على http://localhost:${PORT}`);
+app.get('/api/admin/menu', auth, (req, res) => {
+    const items = queryAll('SELECT id, name, description, price, category, image_url FROM menu_items ORDER BY id');
+    res.json(items);
+});
+
+app.post('/api/admin/menu', auth, uploadImage.single('image'), (req, res) => {
+    const { name, description, price, category } = req.body;
+    const image_url = req.file ? '/uploads/images/' + req.file.filename : null;
+    run('INSERT INTO menu_items (name, description, price, category, image_url) VALUES (?, ?, ?, ?, ?)',
+        [name, description || '', parseFloat(price), category || 'عام', image_url]);
+    const id = lastInsertId();
+    res.json({ id, message: 'تمت الإضافة بنجاح' });
+});
+
+app.put('/api/admin/menu/:id', auth, uploadImage.single('image'), (req, res) => {
+    const { name, description, price, category } = req.body;
+    const id = parseInt(req.params.id);
+    if (req.file) {
+        const old = queryOne('SELECT image_url FROM menu_items WHERE id = ?', [id]);
+        if (old?.image_url) {
+            const oldPath = path.join(__dirname, old.image_url);
+            if (fs.existsSync(oldPath)) try { fs.unlinkSync(oldPath); } catch (e) {}
+        }
+        const image_url = '/uploads/images/' + req.file.filename;
+        run('UPDATE menu_items SET name=?, description=?, price=?, category=?, image_url=? WHERE id=?',
+            [name, description || '', parseFloat(price), category || 'عام', image_url, id]);
+    } else {
+        run('UPDATE menu_items SET name=?, description=?, price=?, category=? WHERE id=?',
+            [name, description || '', parseFloat(price), category || 'عام', id]);
+    }
+    res.json({ message: 'تم التحديث بنجاح' });
+});
+
+app.delete('/api/admin/menu/:id', auth, (req, res) => {
+    const id = parseInt(req.params.id);
+    const item = queryOne('SELECT image_url FROM menu_items WHERE id = ?', [id]);
+    if (item?.image_url) {
+        const imgPath = path.join(__dirname, item.image_url);
+        if (fs.existsSync(imgPath)) try { fs.unlinkSync(imgPath); } catch (e) {}
+    }
+    run('DELETE FROM menu_items WHERE id=?', [id]);
+    res.json({ message: 'تم الحذف بنجاح' });
+});
+
+app.post('/api/admin/video', auth, uploadVideo.single('video'), (req, res) => {
+    if (!req.file) return res.status(400).json({ error: 'لم يتم رفع فيديو' });
+    run("INSERT OR REPLACE INTO settings (key, value) VALUES ('video_filename', ?)", [req.file.filename]);
+    res.json({ message: 'تم رفع الفيديو بنجاح', videoUrl: '/uploads/' + req.file.filename });
+});
+
+initSqlJs().then(SQL => {
+    db = fs.existsSync(DB_PATH)
+        ? new SQL.Database(fs.readFileSync(DB_PATH))
+        : new SQL.Database();
+
+    db.run(`
+        CREATE TABLE IF NOT EXISTS menu_items (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            name TEXT NOT NULL,
+            description TEXT,
+            price REAL NOT NULL,
+            category TEXT DEFAULT 'عام',
+            image_url TEXT
+        );
+        CREATE TABLE IF NOT EXISTS admin_users (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            username TEXT UNIQUE NOT NULL,
+            password_hash TEXT NOT NULL
+        );
+        CREATE TABLE IF NOT EXISTS settings (
+            key TEXT PRIMARY KEY,
+            value TEXT
+        );
+    `);
+    saveDB();
+
+    const adminExists = queryOne('SELECT id FROM admin_users WHERE username = ?', ['admin']);
+    if (!adminExists) {
+        const hash = bcrypt.hashSync('admin123', 10);
+        run('INSERT INTO admin_users (username, password_hash) VALUES (?, ?)', ['admin', hash]);
+    }
+
+    const PORT = process.env.PORT || 5000;
+    app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
+}).catch(err => {
+    console.error('DB init error:', err);
+    process.exit(1);
 });

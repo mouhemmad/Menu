@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>القائمة</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
+            background: #f0edea;
+            min-height: 100vh;
+            direction: rtl;
+        }
+
+        /* HEADER */
+        .menu-header {
+            background: #1a5252;
+            padding: 14px 18px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-icon {
+            color: #fff;
+            font-size: 1.3rem;
+            cursor: pointer;
+            width: 36px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 8px;
+            transition: background 0.2s;
+        }
+
+        .header-icon:hover { background: rgba(255,255,255,0.1); }
+
+        .header-title {
+            color: #fff;
+            font-size: 1.1rem;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+
+        /* CATEGORY BAR */
+        .category-bar {
+            background: #fff;
+            padding: 14px 0;
+            overflow-x: auto;
+            white-space: nowrap;
+            scrollbar-width: none;
+            border-bottom: 1px solid #e8e0d8;
+        }
+
+        .category-bar::-webkit-scrollbar { display: none; }
+
+        .category-list {
+            display: inline-flex;
+            gap: 0;
+            padding: 0 16px;
+        }
+
+        .category-item {
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 14px;
+            cursor: pointer;
+            flex-shrink: 0;
+            transition: all 0.2s;
+        }
+
+        .cat-icon-wrap {
+            width: 52px;
+            height: 52px;
+            border-radius: 50%;
+            border: 2px solid #ddd;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #fff;
+            transition: all 0.2s;
+        }
+
+        .cat-icon-wrap i {
+            font-size: 1.3rem;
+            color: #999;
+            transition: color 0.2s;
+        }
+
+        .category-item.active .cat-icon-wrap {
+            border-color: #E8813A;
+            background: #fff6f0;
+        }
+
+        .category-item.active .cat-icon-wrap i {
+            color: #E8813A;
+        }
+
+        .cat-label {
+            font-size: 0.72rem;
+            color: #666;
+            font-weight: 500;
+            text-align: center;
+        }
+
+        .category-item.active .cat-label {
+            color: #E8813A;
+            font-weight: 700;
+        }
+
+        /* SECTION TITLE */
+        .section-title {
+            text-align: center;
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #222;
+            padding: 20px 16px 12px;
+        }
+
+        /* GRID */
+        .items-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            padding: 0 12px 100px;
+        }
+
+        /* CARD */
+        .item-card {
+            background: #fff;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+            cursor: pointer;
+            transition: transform 0.15s, box-shadow 0.15s;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .item-card:active {
+            transform: scale(0.97);
+            box-shadow: 0 1px 4px rgba(0,0,0,0.1);
+        }
+
+        .card-img-wrap {
+            position: relative;
+            padding-top: 75%;
+            background: #e8e0d8;
+            overflow: hidden;
+        }
+
+        .card-img-wrap img {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .card-img-wrap .no-img-icon {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #bbb;
+            font-size: 2rem;
+        }
+
+        .card-info {
+            background: #E8813A;
+            padding: 10px 12px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .card-name {
+            color: #fff;
+            font-size: 0.88rem;
+            font-weight: 700;
+            line-height: 1.3;
+            text-align: right;
+        }
+
+        .card-price {
+            color: rgba(255,255,255,0.9);
+            font-size: 0.82rem;
+            font-weight: 600;
+            text-align: right;
+        }
+
+        /* MODAL */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.6);
+            z-index: 200;
+            align-items: flex-end;
+            justify-content: center;
+        }
+
+        .modal-overlay.open {
+            display: flex;
+        }
+
+        .modal-sheet {
+            background: #fff;
+            width: 100%;
+            max-width: 480px;
+            border-radius: 24px 24px 0 0;
+            overflow: hidden;
+            animation: slideUp 0.3s ease;
+            max-height: 92vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(100%); }
+            to { transform: translateY(0); }
+        }
+
+        .modal-img-wrap {
+            position: relative;
+            height: 300px;
+            background: #e8e0d8;
+            flex-shrink: 0;
+        }
+
+        .modal-img-wrap img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .modal-img-wrap .no-img-placeholder {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #bbb;
+            font-size: 4rem;
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 14px;
+            left: 14px;
+            width: 36px;
+            height: 36px;
+            background: rgba(255,255,255,0.9);
+            border: none;
+            border-radius: 50%;
+            font-size: 1rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #333;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+        }
+
+        .modal-body {
+            padding: 20px 20px 0;
+            overflow-y: auto;
+        }
+
+        .modal-name {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #1a1a1a;
+            text-align: right;
+        }
+
+        .modal-price {
+            font-size: 1rem;
+            color: #E8813A;
+            font-weight: 600;
+            margin-top: 4px;
+            text-align: right;
+        }
+
+        .modal-desc {
+            font-size: 0.9rem;
+            color: #666;
+            line-height: 1.6;
+            margin-top: 10px;
+            text-align: right;
+        }
+
+        .modal-footer {
+            padding: 16px 20px 24px;
+        }
+
+        .add-btn {
+            width: 100%;
+            padding: 16px;
+            background: #E8813A;
+            color: #fff;
+            border: none;
+            border-radius: 14px;
+            font-size: 1rem;
+            font-weight: 700;
+            font-family: inherit;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .add-btn:active { background: #cf6d2a; }
+
+        /* EMPTY / LOADING */
+        .state-msg {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 60px 20px;
+            color: #999;
+            font-size: 1rem;
+        }
+
+        .state-msg i {
+            font-size: 2.5rem;
+            margin-bottom: 12px;
+            display: block;
+            color: #ddd;
+        }
+
+        /* SEARCH BAR */
+        .search-bar {
+            display: none;
+            padding: 10px 16px;
+            background: #fff;
+            border-bottom: 1px solid #e8e0d8;
+        }
+
+        .search-bar.open { display: block; }
+
+        .search-input {
+            width: 100%;
+            padding: 10px 16px;
+            border-radius: 12px;
+            border: 1.5px solid #ddd;
+            font-size: 0.95rem;
+            font-family: inherit;
+            outline: none;
+            direction: rtl;
+        }
+
+        .search-input:focus { border-color: #E8813A; }
+    </style>
+</head>
+<body>
+
+<header class="menu-header">
+    <div class="header-icon" onclick="window.location.href='/'">
+        <i class="fas fa-arrow-right"></i>
+    </div>
+    <div class="header-title">مطعمنا</div>
+    <div class="header-icon" onclick="toggleSearch()">
+        <i class="fas fa-magnifying-glass"></i>
+    </div>
+</header>
+
+<div class="search-bar" id="searchBar">
+    <input class="search-input" type="text" placeholder="ابحث في القائمة..." id="searchInput" oninput="filterItems()">
+</div>
+
+<div class="category-bar">
+    <div class="category-list" id="categoryList"></div>
+</div>
+
+<div class="section-title" id="sectionTitle">القائمة</div>
+
+<div class="items-grid" id="itemsGrid"></div>
+
+<div class="modal-overlay" id="modalOverlay" onclick="closeModal(event)">
+    <div class="modal-sheet">
+        <div class="modal-img-wrap" id="modalImgWrap">
+            <button class="modal-close" onclick="closeModalDirect()">
+                <i class="fas fa-xmark"></i>
+            </button>
+        </div>
+        <div class="modal-body">
+            <div class="modal-name" id="modalName"></div>
+            <div class="modal-price" id="modalPrice"></div>
+            <div class="modal-desc" id="modalDesc"></div>
+        </div>
+        <div class="modal-footer">
+            <button class="add-btn" id="modalAddBtn">اضف الى طلبي</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    const CATEGORY_ICONS = {
+        'الكل': 'fa-border-all',
+        'شوربة': 'fa-bowl-hot', 'الشوربة': 'fa-bowl-hot', 'حساء': 'fa-bowl-hot',
+        'مقبلات باردة': 'fa-leaf', 'مقبلات': 'fa-leaf', 'مقبلات ساخنة': 'fa-pepper-hot',
+        'سلطة': 'fa-seedling', 'سلطات': 'fa-seedling', 'السلطات': 'fa-seedling',
+        'مشوي': 'fa-fire', 'مشويات': 'fa-fire', 'مشاوي': 'fa-fire',
+        'دجاج': 'fa-drumstick-bite',
+        'بيتزا': 'fa-pizza-slice', 'برغر': 'fa-burger',
+        'مشروبات': 'fa-mug-hot', 'عصير': 'fa-glass-water', 'عصائر': 'fa-glass-water',
+        'حلويات': 'fa-cake-candles', 'حلى': 'fa-cake-candles', 'تحلية': 'fa-cake-candles',
+        'معجنات': 'fa-bread-slice', 'مخبوزات': 'fa-bread-slice',
+        'عام': 'fa-utensils', 'سلطان': 'fa-crown',
+    };
+
+    function getCatIcon(cat) {
+        return CATEGORY_ICONS[cat] || 'fa-utensils';
+    }
+
+    let allItems = [];
+    let activeCategory = 'الكل';
+    let searchQuery = '';
+
+    async function loadMenu() {
+        const grid = document.getElementById('itemsGrid');
+        grid.innerHTML = `<div class="state-msg"><i class="fas fa-spinner fa-spin"></i>جاري التحميل...</div>`;
+        try {
+            const res = await fetch('/api/menu');
+            allItems = await res.json();
+            buildCategories();
+            renderItems();
+        } catch (e) {
+            grid.innerHTML = `<div class="state-msg"><i class="fas fa-triangle-exclamation"></i>خطأ في تحميل القائمة</div>`;
+        }
+    }
+
+    function buildCategories() {
+        const cats = ['الكل', ...new Set(allItems.map(i => i.category || 'عام'))];
+        const list = document.getElementById('categoryList');
+        list.innerHTML = cats.map(cat => `
+            <div class="category-item ${cat === activeCategory ? 'active' : ''}" onclick="setCategory('${cat}')">
+                <div class="cat-icon-wrap">
+                    <i class="fas ${getCatIcon(cat)}"></i>
+                </div>
+                <span class="cat-label">${cat}</span>
+            </div>
+        `).join('');
+    }
+
+    function setCategory(cat) {
+        activeCategory = cat;
+        buildCategories();
+        renderItems();
+    }
+
+    function filterItems() {
+        searchQuery = document.getElementById('searchInput').value.trim();
+        renderItems();
+    }
+
+    function renderItems() {
+        const grid = document.getElementById('itemsGrid');
+        const title = document.getElementById('sectionTitle');
+
+        let filtered = allItems;
+        if (activeCategory !== 'الكل') {
+            filtered = filtered.filter(i => (i.category || 'عام') === activeCategory);
+        }
+        if (searchQuery) {
+            const q = searchQuery.toLowerCase();
+            filtered = filtered.filter(i =>
+                i.name.toLowerCase().includes(q) ||
+                (i.description || '').toLowerCase().includes(q)
+            );
+        }
+
+        title.textContent = activeCategory === 'الكل' ? 'القائمة' : activeCategory;
+
+        if (filtered.length === 0) {
+            grid.innerHTML = `<div class="state-msg"><i class="fas fa-plate-wheat"></i>لا توجد أصناف</div>`;
+            return;
+        }
+
+        grid.innerHTML = filtered.map(item => `
+            <div class="item-card" onclick="openModal(${item.id})">
+                <div class="card-img-wrap">
+                    ${item.image_url
+                        ? `<img src="${item.image_url}" alt="${escHtml(item.name)}" loading="lazy">`
+                        : `<div class="no-img-icon"><i class="fas fa-utensils"></i></div>`
+                    }
+                </div>
+                <div class="card-info">
+                    <div class="card-name">${escHtml(item.name)}</div>
+                    <div class="card-price">${Number(item.price).toLocaleString()} IQD</div>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    function openModal(id) {
+        const item = allItems.find(i => i.id === id);
+        if (!item) return;
+
+        const imgWrap = document.getElementById('modalImgWrap');
+        const closeBtn = `<button class="modal-close" onclick="closeModalDirect()"><i class="fas fa-xmark"></i></button>`;
+        if (item.image_url) {
+            imgWrap.innerHTML = `<img src="${item.image_url}" alt="${escHtml(item.name)}">${closeBtn}`;
+        } else {
+            imgWrap.innerHTML = `<div class="no-img-placeholder"><i class="fas fa-utensils"></i></div>${closeBtn}`;
+        }
+
+        document.getElementById('modalName').textContent = item.name;
+        document.getElementById('modalPrice').textContent = `IQD ${Number(item.price).toLocaleString()}`;
+        document.getElementById('modalDesc').textContent = item.description || '';
+        document.getElementById('modalAddBtn').textContent = `اضف الى طلبي (IQD ${Number(item.price).toLocaleString()})`;
+
+        document.getElementById('modalOverlay').classList.add('open');
+        document.body.style.overflow = 'hidden';
+    }
+
+    function closeModal(e) {
+        if (e.target === document.getElementById('modalOverlay')) closeModalDirect();
+    }
+
+    function closeModalDirect() {
+        document.getElementById('modalOverlay').classList.remove('open');
+        document.body.style.overflow = '';
+    }
+
+    function toggleSearch() {
+        const bar = document.getElementById('searchBar');
+        bar.classList.toggle('open');
+        if (bar.classList.contains('open')) document.getElementById('searchInput').focus();
+        else { document.getElementById('searchInput').value = ''; searchQuery = ''; renderItems(); }
+    }
+
+    function escHtml(t) {
+        const d = document.createElement('div');
+        d.textContent = t;
+        return d.innerHTML;
+    }
+
+    loadMenu();
+</script>
+</body>
+</html>
