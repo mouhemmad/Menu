@@ -46,3 +46,13 @@ outputType = "webview"
 [[ports]]
 localPort = 5000
 externalPort = 80
+
+[userenv]
+
+[userenv.shared]
+DB_HOST = "mysql-26cbd623-omkoo-74a5.i.aivencloud.com"
+DB_PORT = "22918"
+DB_USER = "avnadmin"
+DB_NAME = "defaultdb"
+JWT_SECRET = "my_secret_key_2024"
+PORT = "3000"
