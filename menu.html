@@ -79,30 +79,30 @@
         }
 
         .cat-icon-wrap {
-            width: 52px;
-            height: 52px;
-            border-radius: 50%;
-            border: 2px solid #ddd;
+            width: 64px;
+            height: 64px;
+            border-radius: 14px;
+            background: #f0edea;
             display: flex;
             align-items: center;
             justify-content: center;
-            background: #fff;
             transition: all 0.2s;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.07);
         }
 
         .cat-icon-wrap i {
-            font-size: 1.3rem;
-            color: #999;
+            font-size: 1.6rem;
+            color: #888;
             transition: color 0.2s;
         }
 
         .category-item.active .cat-icon-wrap {
-            border-color: #E8813A;
-            background: #fff6f0;
+            background: #E8813A;
+            box-shadow: 0 4px 12px rgba(232,129,58,0.35);
         }
 
         .category-item.active .cat-icon-wrap i {
-            color: #E8813A;
+            color: #fff;
         }
 
         .cat-label {
@@ -110,6 +110,10 @@
             color: #666;
             font-weight: 500;
             text-align: center;
+            max-width: 68px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
 
         .category-item.active .cat-label {
@@ -404,34 +408,26 @@
 </div>
 
 <script>
-    const CATEGORY_ICONS = {
-        'الكل': 'fa-border-all',
-        'شوربة': 'fa-bowl-hot', 'الشوربة': 'fa-bowl-hot', 'حساء': 'fa-bowl-hot',
-        'مقبلات باردة': 'fa-leaf', 'مقبلات': 'fa-leaf', 'مقبلات ساخنة': 'fa-pepper-hot',
-        'سلطة': 'fa-seedling', 'سلطات': 'fa-seedling', 'السلطات': 'fa-seedling',
-        'مشوي': 'fa-fire', 'مشويات': 'fa-fire', 'مشاوي': 'fa-fire',
-        'دجاج': 'fa-drumstick-bite',
-        'بيتزا': 'fa-pizza-slice', 'برغر': 'fa-burger',
-        'مشروبات': 'fa-mug-hot', 'عصير': 'fa-glass-water', 'عصائر': 'fa-glass-water',
-        'حلويات': 'fa-cake-candles', 'حلى': 'fa-cake-candles', 'تحلية': 'fa-cake-candles',
-        'معجنات': 'fa-bread-slice', 'مخبوزات': 'fa-bread-slice',
-        'عام': 'fa-utensils', 'سلطان': 'fa-crown',
-    };
-
-    function getCatIcon(cat) {
-        return CATEGORY_ICONS[cat] || 'fa-utensils';
-    }
-
     let allItems = [];
+    let categoryIconMap = { 'الكل': 'fa-border-all' };
     let activeCategory = 'الكل';
     let searchQuery = '';
+
+    function getCatIcon(cat) {
+        return categoryIconMap[cat] || 'fa-utensils';
+    }
 
     async function loadMenu() {
         const grid = document.getElementById('itemsGrid');
         grid.innerHTML = `<div class="state-msg"><i class="fas fa-spinner fa-spin"></i>جاري التحميل...</div>`;
         try {
-            const res = await fetch('/api/menu');
-            allItems = await res.json();
+            const [menuRes, catsRes] = await Promise.all([
+                fetch('/api/menu'),
+                fetch('/api/categories')
+            ]);
+            allItems = await menuRes.json();
+            const cats = await catsRes.json();
+            cats.forEach(c => { categoryIconMap[c.name] = c.icon; });
             buildCategories();
             renderItems();
         } catch (e) {
@@ -443,7 +439,7 @@
         const cats = ['الكل', ...new Set(allItems.map(i => i.category || 'عام'))];
         const list = document.getElementById('categoryList');
         list.innerHTML = cats.map(cat => `
-            <div class="category-item ${cat === activeCategory ? 'active' : ''}" onclick="setCategory('${cat}')">
+            <div class="category-item ${cat === activeCategory ? 'active' : ''}" onclick="setCategory('${cat.replace(/'/g, "\\'")}')">
                 <div class="cat-icon-wrap">
                     <i class="fas ${getCatIcon(cat)}"></i>
                 </div>

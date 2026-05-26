@@ -181,6 +181,18 @@ app.delete('/api/admin/menu/:id', auth, (req, res) => {
     res.json({ message: 'تم الحذف بنجاح' });
 });
 
+app.get('/api/categories', (req, res) => {
+    const cats = queryAll('SELECT name, icon FROM categories ORDER BY name');
+    res.json(cats);
+});
+
+app.post('/api/admin/category-icon', auth, (req, res) => {
+    const { name, icon } = req.body;
+    if (!name) return res.status(400).json({ error: 'الاسم مطلوب' });
+    run('INSERT OR REPLACE INTO categories (name, icon) VALUES (?, ?)', [name, icon || 'fa-utensils']);
+    res.json({ message: 'تم الحفظ' });
+});
+
 app.post('/api/admin/video', auth, uploadVideo.single('video'), (req, res) => {
     if (!req.file) return res.status(400).json({ error: 'لم يتم رفع فيديو' });
     run("INSERT OR REPLACE INTO settings (key, value) VALUES ('video_filename', ?)", [req.file.filename]);
@@ -209,6 +221,10 @@ initSqlJs().then(SQL => {
         CREATE TABLE IF NOT EXISTS settings (
             key TEXT PRIMARY KEY,
             value TEXT
+        );
+        CREATE TABLE IF NOT EXISTS categories (
+            name TEXT PRIMARY KEY,
+            icon TEXT DEFAULT 'fa-utensils'
         );
     `);
     saveDB();

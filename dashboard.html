@@ -472,6 +472,93 @@
 
         .modal-save-btn:hover { background: #cf6d2a; }
 
+        /* ICON PICKER */
+        .icon-picker-label {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: #555;
+            margin-bottom: 8px;
+        }
+
+        .selected-icon-preview {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background: #fff6f0;
+            border: 1.5px solid #E8813A;
+            border-radius: 10px;
+            padding: 8px 12px;
+            font-size: 0.82rem;
+            color: #E8813A;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .selected-icon-preview:hover { background: #ffe8d5; }
+        .selected-icon-preview i.preview-icon { font-size: 1.1rem; }
+
+        .icon-grid-wrap {
+            display: none;
+            border: 1.5px solid #e0e0e0;
+            border-radius: 12px;
+            padding: 12px;
+            background: #fafafa;
+            margin-top: 8px;
+        }
+
+        .icon-grid-wrap.open { display: block; }
+
+        .icon-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 8px;
+            max-height: 220px;
+            overflow-y: auto;
+        }
+
+        .icon-grid::-webkit-scrollbar { width: 4px; }
+        .icon-grid::-webkit-scrollbar-thumb { background: #ddd; border-radius: 2px; }
+
+        .icon-opt {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            padding: 10px 4px 8px;
+            border-radius: 10px;
+            cursor: pointer;
+            background: #fff;
+            border: 2px solid transparent;
+            transition: all 0.15s;
+        }
+
+        .icon-opt:hover { background: #fff6f0; border-color: #f0c090; }
+
+        .icon-opt.selected {
+            background: #E8813A;
+            border-color: #E8813A;
+        }
+
+        .icon-opt i {
+            font-size: 1.4rem;
+            color: #666;
+        }
+
+        .icon-opt.selected i { color: #fff; }
+
+        .icon-opt span {
+            font-size: 0.6rem;
+            color: #999;
+            text-align: center;
+            line-height: 1.2;
+        }
+
+        .icon-opt.selected span { color: rgba(255,255,255,0.85); }
+
         .no-items-msg {
             text-align: center;
             padding: 40px 20px;
@@ -624,7 +711,22 @@
 
             <div class="form-group">
                 <label>التصنيف</label>
-                <input type="text" id="itemCategory" placeholder="مثال: مقبلات باردة">
+                <input type="text" id="itemCategory" placeholder="مثال: مقبلات باردة" oninput="syncCategoryIcon()">
+            </div>
+
+            <div class="form-group">
+                <div class="icon-picker-label">
+                    <span>ايقونة التصنيف</span>
+                    <div class="selected-icon-preview" onclick="toggleIconGrid()">
+                        <i class="fas fa-utensils preview-icon" id="previewIconEl"></i>
+                        <span id="previewIconLabel">اكل عام</span>
+                        <i class="fas fa-chevron-down" style="font-size:0.7rem;margin-right:auto;"></i>
+                    </div>
+                </div>
+                <input type="hidden" id="itemCategoryIcon" value="fa-utensils">
+                <div class="icon-grid-wrap" id="iconGridWrap">
+                    <div class="icon-grid" id="iconGrid"></div>
+                </div>
             </div>
 
             <div class="form-group">
@@ -773,7 +875,90 @@
         xhr.send(formData);
     }
 
-    let editingItems = [];
+    const FOOD_ICONS = [
+        { icon: 'fa-utensils',       label: 'اكل عام' },
+        { icon: 'fa-bowl-hot',       label: 'شوربة' },
+        { icon: 'fa-pizza-slice',    label: 'بيتزا' },
+        { icon: 'fa-burger',         label: 'برغر' },
+        { icon: 'fa-drumstick-bite', label: 'دجاج' },
+        { icon: 'fa-fire',           label: 'مشوي' },
+        { icon: 'fa-bread-slice',    label: 'مخبوز' },
+        { icon: 'fa-cake-candles',   label: 'حلو' },
+        { icon: 'fa-mug-hot',        label: 'قهوة' },
+        { icon: 'fa-glass-water',    label: 'مشروب' },
+        { icon: 'fa-seedling',       label: 'سلطة' },
+        { icon: 'fa-fish',           label: 'سمك' },
+        { icon: 'fa-shrimp',         label: 'بحر' },
+        { icon: 'fa-egg',            label: 'بيض' },
+        { icon: 'fa-cheese',         label: 'جبن' },
+        { icon: 'fa-ice-cream',      label: 'ايس كريم' },
+        { icon: 'fa-lemon',          label: 'ليمون' },
+        { icon: 'fa-apple-whole',    label: 'فاكهة' },
+        { icon: 'fa-carrot',         label: 'خضار' },
+        { icon: 'fa-pepper-hot',     label: 'حار' },
+        { icon: 'fa-cookie',         label: 'كوكيز' },
+        { icon: 'fa-hotdog',         label: 'هوت دوق' },
+        { icon: 'fa-bacon',          label: 'لحم مقلي' },
+        { icon: 'fa-bowl-rice',      label: 'ارز' },
+        { icon: 'fa-leaf',           label: 'طبيعي' },
+        { icon: 'fa-mug-saucer',     label: 'شاي' },
+        { icon: 'fa-blender',        label: 'عصير' },
+        { icon: 'fa-wine-glass',     label: 'مشروب' },
+        { icon: 'fa-beer-mug-empty', label: 'مشروب بارد' },
+        { icon: 'fa-martini-glass',  label: 'كوكتيل' },
+        { icon: 'fa-candy-cane',     label: 'سكريات' },
+        { icon: 'fa-plate-wheat',    label: 'قمح' },
+        { icon: 'fa-stroopwafel',    label: 'خبز' },
+        { icon: 'fa-star',           label: 'مميز' },
+        { icon: 'fa-crown',          label: 'ملكي' },
+        { icon: 'fa-heart',          label: 'مفضل' },
+        { icon: 'fa-border-all',     label: 'الكل' },
+        { icon: 'fa-jar',            label: 'مربى' },
+        { icon: 'fa-wheat-awn',      label: 'حبوب' },
+    ];
+
+    let storedCategoryIcons = {};
+
+    async function loadCategoryIcons() {
+        try {
+            const res = await fetch('/api/categories');
+            const cats = await res.json();
+            cats.forEach(c => { storedCategoryIcons[c.name] = c.icon; });
+        } catch (e) {}
+    }
+
+    function buildIconGrid() {
+        const grid = document.getElementById('iconGrid');
+        const current = document.getElementById('itemCategoryIcon').value || 'fa-utensils';
+        grid.innerHTML = FOOD_ICONS.map(f => `
+            <div class="icon-opt ${f.icon === current ? 'selected' : ''}" onclick="selectIcon('${f.icon}', '${f.label}')">
+                <i class="fas ${f.icon}"></i>
+                <span>${f.label}</span>
+            </div>
+        `).join('');
+    }
+
+    function selectIcon(iconClass, label) {
+        document.getElementById('itemCategoryIcon').value = iconClass;
+        document.getElementById('previewIconEl').className = `fas ${iconClass} preview-icon`;
+        document.getElementById('previewIconLabel').textContent = label;
+        document.getElementById('iconGridWrap').classList.remove('open');
+        buildIconGrid();
+    }
+
+    function toggleIconGrid() {
+        document.getElementById('iconGridWrap').classList.toggle('open');
+        buildIconGrid();
+    }
+
+    function syncCategoryIcon() {
+        const cat = document.getElementById('itemCategory').value.trim();
+        if (cat && storedCategoryIcons[cat]) {
+            const icon = storedCategoryIcons[cat];
+            const match = FOOD_ICONS.find(f => f.icon === icon);
+            selectIcon(icon, match ? match.label : icon);
+        }
+    }
 
     function openItemModal(item = null) {
         document.getElementById('modalTitle').textContent = item ? 'تعديل صنف' : 'اضافة صنف جديد';
@@ -784,6 +969,15 @@
         document.getElementById('itemCategory').value = item ? (item.category || '') : '';
         document.getElementById('itemImage').value = '';
         document.getElementById('imgPreview').style.display = 'none';
+        document.getElementById('iconGridWrap').classList.remove('open');
+
+        const cat = item ? (item.category || '') : '';
+        const savedIcon = cat && storedCategoryIcons[cat] ? storedCategoryIcons[cat] : 'fa-utensils';
+        const match = FOOD_ICONS.find(f => f.icon === savedIcon);
+        document.getElementById('itemCategoryIcon').value = savedIcon;
+        document.getElementById('previewIconEl').className = `fas ${savedIcon} preview-icon`;
+        document.getElementById('previewIconLabel').textContent = match ? match.label : 'اكل عام';
+
         document.getElementById('itemModalOverlay').classList.add('open');
         document.body.style.overflow = 'hidden';
     }
@@ -822,18 +1016,28 @@
         saveBtn.textContent = 'جاري الحفظ...';
         saveBtn.disabled = true;
 
+        const category = document.getElementById('itemCategory').value || 'عام';
+        const categoryIcon = document.getElementById('itemCategoryIcon').value || 'fa-utensils';
+
         const formData = new FormData();
         formData.append('name', document.getElementById('itemName').value);
         formData.append('description', document.getElementById('itemDesc').value);
         formData.append('price', parseFloat(document.getElementById('itemPrice').value));
-        formData.append('category', document.getElementById('itemCategory').value || 'عام');
+        formData.append('category', category);
         const imageFile = document.getElementById('itemImage').files[0];
         if (imageFile) formData.append('image', imageFile);
 
         try {
             const url = id ? `/api/admin/menu/${id}` : '/api/admin/menu';
             const method = id ? 'PUT' : 'POST';
-            await api(url, { method, body: formData });
+            await Promise.all([
+                api(url, { method, body: formData }),
+                api('/api/admin/category-icon', {
+                    method: 'POST',
+                    body: JSON.stringify({ name: category, icon: categoryIcon })
+                })
+            ]);
+            storedCategoryIcons[category] = categoryIcon;
             closeItemModal();
             loadItems();
             loadStats();
@@ -867,6 +1071,7 @@
     loadStats();
     loadItems();
     checkVideo();
+    loadCategoryIcons();
 </script>
 </body>
 </html>
