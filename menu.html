@@ -6,10 +6,15 @@
     <title>القائمة</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
     <style>
+        @font-face { font-family:'Graphik'; src:url('/fonts/GraphikArabic-Bold.woff2') format('woff2'); font-weight:700; }
+        @font-face { font-family:'Graphik'; src:url('/fonts/GraphikArabic-SemiBold.woff2') format('woff2'); font-weight:600; }
+        @font-face { font-family:'Graphik'; src:url('/fonts/GraphikArabic-Medium.woff2') format('woff2'); font-weight:500; }
+        @font-face { font-family:'Graphik'; src:url('/fonts/GraphikArabic-Light.woff2') format('woff2'); font-weight:300; }
+
         * { margin: 0; padding: 0; box-sizing: border-box; }
 
         body {
-            font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
+            font-family: 'Graphik', 'Segoe UI', Tahoma, Arial, sans-serif;
             background: #f0edea;
             min-height: 100vh;
             direction: rtl;
@@ -363,6 +368,30 @@
         }
 
         .search-input:focus { border-color: #E8813A; }
+
+        /* RATINGS */
+        .rating-section { margin-top: 16px; padding-top: 14px; border-top: 1px solid #ece6de; }
+        .rating-avg-row {
+            display: flex; align-items: center; gap: 8px;
+            font-size: 0.85rem; color: #888; margin-bottom: 10px;
+        }
+        .rating-avg-row .avg-num { font-size: 1.1rem; font-weight: 700; color: #E8813A; }
+        .rating-avg-row .avg-stars { color: #E8813A; font-size: 0.9rem; }
+        .rating-avg-row .avg-count { color: #aaa; font-size: 0.78rem; }
+        .rate-label { font-size: 0.8rem; color: #aaa; margin-bottom: 8px; }
+        .stars-input { display: flex; gap: 6px; }
+        .stars-input button {
+            background: none; border: none; cursor: pointer;
+            font-size: 1.5rem; color: #ddd; padding: 0;
+            transition: color 0.15s, transform 0.1s;
+        }
+        .stars-input button.lit { color: #E8813A; }
+        .stars-input button:active { transform: scale(1.2); }
+        .rating-thanks { font-size: 0.82rem; color: #2e7d32; margin-top: 8px; min-height: 18px; }
+
+        /* CARD RATING BADGE */
+        .card-rating { display: flex; align-items: center; gap: 3px; font-size: 0.75rem; color: #E8813A; margin-top: 2px; }
+        .card-rating i { font-size: 0.7rem; }
     </style>
 </head>
 <body>
@@ -371,9 +400,10 @@
     <div class="header-icon" onclick="window.location.href='/'">
         <i class="fas fa-arrow-right"></i>
     </div>
-    <div class="header-title">مطعمنا</div>
-    <div class="header-icon" onclick="toggleSearch()">
-        <i class="fas fa-magnifying-glass"></i>
+    <div class="header-title" id="headerTitle">مطعمنا</div>
+    <div style="display:flex;gap:4px;align-items:center;">
+        <div class="header-icon" onclick="toggleLang()" title="تغيير اللغة" style="min-width:38px;font-size:0.7rem;font-weight:700;letter-spacing:1px;" id="langToggleBtn">EN</div>
+        <div class="header-icon" onclick="toggleSearch()"><i class="fas fa-magnifying-glass"></i></div>
     </div>
 </header>
 
@@ -400,6 +430,12 @@
             <div class="modal-name" id="modalName"></div>
             <div class="modal-price" id="modalPrice"></div>
             <div class="modal-desc" id="modalDesc"></div>
+            <div class="rating-section" id="ratingSection">
+                <div class="rating-avg-row" id="ratingAvgRow"></div>
+                <div class="rate-label">قيّم هذا الصنف</div>
+                <div class="stars-input" id="starsInput"></div>
+                <div class="rating-thanks" id="ratingThanks"></div>
+            </div>
         </div>
         <div class="modal-footer">
             <button class="add-btn" id="modalAddBtn">اضف الى طلبي</button>
@@ -412,22 +448,47 @@
     let categoryIconMap = { 'الكل': 'fa-border-all' };
     let activeCategory = 'الكل';
     let searchQuery = '';
+    let currentLang = localStorage.getItem('lang') || 'ar';
+    let siteSettings = {};
+    let currentModalItemId = null;
 
-    function getCatIcon(cat) {
-        return categoryIconMap[cat] || 'fa-utensils';
+    function getCatIcon(cat) { return categoryIconMap[cat] || 'fa-utensils'; }
+
+    function displayName(item) {
+        return (currentLang === 'en' && item.name_en) ? item.name_en : item.name;
+    }
+
+    function applyLang() {
+        const isAr = currentLang === 'ar';
+        document.documentElement.dir = isAr ? 'rtl' : 'ltr';
+        document.getElementById('langToggleBtn').textContent = isAr ? 'EN' : 'ع';
+        const name = (currentLang === 'en' && siteSettings.name_en) ? siteSettings.name_en : (siteSettings.name_ar || 'مطعمنا');
+        document.getElementById('headerTitle').textContent = name;
+        document.title = name;
+    }
+
+    function toggleLang() {
+        currentLang = currentLang === 'ar' ? 'en' : 'ar';
+        localStorage.setItem('lang', currentLang);
+        applyLang();
+        buildCategories();
+        renderItems();
     }
 
     async function loadMenu() {
         const grid = document.getElementById('itemsGrid');
         grid.innerHTML = `<div class="state-msg"><i class="fas fa-spinner fa-spin"></i>جاري التحميل...</div>`;
         try {
-            const [menuRes, catsRes] = await Promise.all([
+            const [menuRes, catsRes, settingsRes] = await Promise.all([
                 fetch('/api/menu'),
-                fetch('/api/categories')
+                fetch('/api/categories'),
+                fetch('/api/public-settings')
             ]);
             allItems = await menuRes.json();
             const cats = await catsRes.json();
+            siteSettings = await settingsRes.json();
             cats.forEach(c => { categoryIconMap[c.name] = c.icon; });
+            applyLang();
             buildCategories();
             renderItems();
         } catch (e) {
@@ -440,92 +501,152 @@
         const list = document.getElementById('categoryList');
         list.innerHTML = cats.map(cat => `
             <div class="category-item ${cat === activeCategory ? 'active' : ''}" onclick="setCategory('${cat.replace(/'/g, "\\'")}')">
-                <div class="cat-icon-wrap">
-                    <i class="fas ${getCatIcon(cat)}"></i>
-                </div>
+                <div class="cat-icon-wrap"><i class="fas ${getCatIcon(cat)}"></i></div>
                 <span class="cat-label">${cat}</span>
             </div>
         `).join('');
     }
 
-    function setCategory(cat) {
-        activeCategory = cat;
-        buildCategories();
-        renderItems();
-    }
+    function setCategory(cat) { activeCategory = cat; buildCategories(); renderItems(); }
 
-    function filterItems() {
-        searchQuery = document.getElementById('searchInput').value.trim();
-        renderItems();
-    }
+    function filterItems() { searchQuery = document.getElementById('searchInput').value.trim(); renderItems(); }
 
     function renderItems() {
         const grid = document.getElementById('itemsGrid');
         const title = document.getElementById('sectionTitle');
 
         let filtered = allItems;
-        if (activeCategory !== 'الكل') {
-            filtered = filtered.filter(i => (i.category || 'عام') === activeCategory);
-        }
+        if (activeCategory !== 'الكل') filtered = filtered.filter(i => (i.category || 'عام') === activeCategory);
         if (searchQuery) {
             const q = searchQuery.toLowerCase();
             filtered = filtered.filter(i =>
                 i.name.toLowerCase().includes(q) ||
+                (i.name_en || '').toLowerCase().includes(q) ||
                 (i.description || '').toLowerCase().includes(q)
             );
         }
 
-        title.textContent = activeCategory === 'الكل' ? 'القائمة' : activeCategory;
+        title.textContent = activeCategory === 'الكل' ? (currentLang === 'en' ? 'Menu' : 'القائمة') : activeCategory;
 
         if (filtered.length === 0) {
-            grid.innerHTML = `<div class="state-msg"><i class="fas fa-plate-wheat"></i>لا توجد أصناف</div>`;
+            grid.innerHTML = `<div class="state-msg"><i class="fas fa-plate-wheat"></i>${currentLang === 'en' ? 'No items found' : 'لا توجد أصناف'}</div>`;
             return;
         }
 
-        grid.innerHTML = filtered.map(item => `
+        grid.innerHTML = filtered.map(item => {
+            const name = displayName(item);
+            const ratingBadge = item.avg_rating > 0
+                ? `<div class="card-rating"><i class="fas fa-star"></i>${item.avg_rating}</div>`
+                : '';
+            return `
             <div class="item-card" onclick="openModal(${item.id})">
                 <div class="card-img-wrap">
                     ${item.image_url
-                        ? `<img src="${item.image_url}" alt="${escHtml(item.name)}" loading="lazy">`
+                        ? `<img src="${item.image_url}" alt="${escHtml(name)}" loading="lazy">`
                         : `<div class="no-img-icon"><i class="fas fa-utensils"></i></div>`
                     }
                 </div>
                 <div class="card-info">
-                    <div class="card-name">${escHtml(item.name)}</div>
+                    <div class="card-name">${escHtml(name)}</div>
+                    ${ratingBadge}
                     <div class="card-price">${Number(item.price).toLocaleString()} IQD</div>
                 </div>
-            </div>
-        `).join('');
+            </div>`;
+        }).join('');
     }
 
     function openModal(id) {
         const item = allItems.find(i => i.id === id);
         if (!item) return;
+        currentModalItemId = id;
 
         const imgWrap = document.getElementById('modalImgWrap');
         const closeBtn = `<button class="modal-close" onclick="closeModalDirect()"><i class="fas fa-xmark"></i></button>`;
         if (item.image_url) {
-            imgWrap.innerHTML = `<img src="${item.image_url}" alt="${escHtml(item.name)}">${closeBtn}`;
+            imgWrap.innerHTML = `<img src="${item.image_url}" alt="${escHtml(displayName(item))}">${closeBtn}`;
         } else {
             imgWrap.innerHTML = `<div class="no-img-placeholder"><i class="fas fa-utensils"></i></div>${closeBtn}`;
         }
 
-        document.getElementById('modalName').textContent = item.name;
+        document.getElementById('modalName').textContent = displayName(item);
         document.getElementById('modalPrice').textContent = `IQD ${Number(item.price).toLocaleString()}`;
         document.getElementById('modalDesc').textContent = item.description || '';
-        document.getElementById('modalAddBtn').textContent = `اضف الى طلبي (IQD ${Number(item.price).toLocaleString()})`;
+        document.getElementById('modalAddBtn').textContent =
+            currentLang === 'en' ? `Add to my order (IQD ${Number(item.price).toLocaleString()})` : `اضف الى طلبي (IQD ${Number(item.price).toLocaleString()})`;
+
+        buildRatingSection(item);
 
         document.getElementById('modalOverlay').classList.add('open');
         document.body.style.overflow = 'hidden';
     }
 
-    function closeModal(e) {
-        if (e.target === document.getElementById('modalOverlay')) closeModalDirect();
+    function buildRatingSection(item) {
+        const avgRow = document.getElementById('ratingAvgRow');
+        const starsInput = document.getElementById('starsInput');
+        const thanks = document.getElementById('ratingThanks');
+        const label = document.querySelector('.rate-label');
+
+        thanks.textContent = '';
+
+        if (item.avg_rating > 0) {
+            const stars = Math.round(item.avg_rating);
+            let starHtml = '';
+            for (let i = 1; i <= 5; i++) starHtml += `<i class="fas fa-star" style="color:${i <= stars ? '#E8813A' : '#ddd'};font-size:0.85rem;"></i>`;
+            avgRow.innerHTML = `<span class="avg-num">${item.avg_rating}</span><span class="avg-stars">${starHtml}</span><span class="avg-count">(${item.rating_count})</span>`;
+        } else {
+            avgRow.innerHTML = '';
+        }
+
+        label.textContent = currentLang === 'en' ? 'Rate this item:' : 'قيّم هذا الصنف:';
+
+        starsInput.innerHTML = [1,2,3,4,5].map(n =>
+            `<button type="button" onclick="hoverStars(${n})" onmouseenter="hoverStars(${n})" onmouseleave="resetStars()" onclick="submitRating(${n})">${'★'}</button>`
+        ).join('');
+
+        starsInput.innerHTML = [1,2,3,4,5].map(n =>
+            `<button type="button" onmouseenter="hoverStars(${n})" onmouseleave="resetStars()" onclick="submitRating(${item.id},${n})">★</button>`
+        ).join('');
     }
+
+    function hoverStars(n) {
+        document.querySelectorAll('#starsInput button').forEach((btn, i) => {
+            btn.style.color = i < n ? '#E8813A' : '#ddd';
+        });
+    }
+
+    function resetStars() {
+        document.querySelectorAll('#starsInput button').forEach(btn => { btn.style.color = '#ddd'; });
+    }
+
+    async function submitRating(itemId, stars) {
+        const thanks = document.getElementById('ratingThanks');
+        thanks.textContent = '';
+        try {
+            const res = await fetch(`/api/menu/${itemId}/rate`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ stars })
+            });
+            const data = await res.json();
+            hoverStars(stars);
+            document.querySelectorAll('#starsInput button').forEach(btn => { btn.disabled = true; btn.style.cursor = 'default'; });
+            thanks.textContent = currentLang === 'en' ? 'Thank you for rating!' : 'شكراً على تقييمك!';
+            const idx = allItems.findIndex(i => i.id === itemId);
+            if (idx !== -1) { allItems[idx].avg_rating = data.average; allItems[idx].rating_count = data.count; }
+            const starsHtml = [1,2,3,4,5].map(i => `<i class="fas fa-star" style="color:${i<=Math.round(data.average)?'#E8813A':'#ddd'};font-size:0.85rem;"></i>`).join('');
+            document.getElementById('ratingAvgRow').innerHTML = `<span class="avg-num">${data.average}</span><span class="avg-stars">${starsHtml}</span><span class="avg-count">(${data.count})</span>`;
+        } catch (e) {
+            thanks.style.color = '#c62828';
+            thanks.textContent = currentLang === 'en' ? 'Could not submit rating.' : 'تعذر إرسال التقييم.';
+        }
+    }
+
+    function closeModal(e) { if (e.target === document.getElementById('modalOverlay')) closeModalDirect(); }
 
     function closeModalDirect() {
         document.getElementById('modalOverlay').classList.remove('open');
         document.body.style.overflow = '';
+        currentModalItemId = null;
     }
 
     function toggleSearch() {
@@ -535,11 +656,7 @@
         else { document.getElementById('searchInput').value = ''; searchQuery = ''; renderItems(); }
     }
 
-    function escHtml(t) {
-        const d = document.createElement('div');
-        d.textContent = t;
-        return d.innerHTML;
-    }
+    function escHtml(t) { const d = document.createElement('div'); d.textContent = t; return d.innerHTML; }
 
     loadMenu();
 </script>

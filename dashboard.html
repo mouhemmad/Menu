@@ -6,10 +6,15 @@
     <title>لوحة التحكم</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
     <style>
+        @font-face { font-family:'Graphik'; src:url('/fonts/GraphikArabic-Bold.woff2') format('woff2'); font-weight:700; }
+        @font-face { font-family:'Graphik'; src:url('/fonts/GraphikArabic-SemiBold.woff2') format('woff2'); font-weight:600; }
+        @font-face { font-family:'Graphik'; src:url('/fonts/GraphikArabic-Medium.woff2') format('woff2'); font-weight:500; }
+        @font-face { font-family:'Graphik'; src:url('/fonts/GraphikArabic-Light.woff2') format('woff2'); font-weight:300; }
+
         * { margin: 0; padding: 0; box-sizing: border-box; }
 
         body {
-            font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
+            font-family: 'Graphik', 'Segoe UI', Tahoma, Arial, sans-serif;
             background: #f5f5f5;
             direction: rtl;
             color: #1a1a1a;
@@ -601,6 +606,75 @@
             margin-top: 12px;
             justify-content: center;
         }
+
+        /* SOCIAL SETTINGS */
+        .settings-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+        @media (max-width: 480px) { .settings-grid { grid-template-columns: 1fr; } }
+
+        .settings-row {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .settings-row label {
+            font-size: 0.78rem;
+            color: #888;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .settings-row label i { color: #E8813A; width: 14px; text-align: center; }
+
+        .settings-row input {
+            padding: 10px 12px;
+            border: 1.5px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 0.88rem;
+            font-family: inherit;
+            outline: none;
+            direction: ltr;
+            text-align: left;
+        }
+        .settings-row input:focus { border-color: #E8813A; }
+        .settings-row input.name-input { direction: rtl; text-align: right; }
+
+        .settings-save-btn {
+            width: 100%;
+            padding: 12px;
+            background: #1a5252;
+            color: #fff;
+            border: none;
+            border-radius: 12px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            font-family: inherit;
+            cursor: pointer;
+            margin-top: 16px;
+            transition: background 0.2s;
+        }
+        .settings-save-btn:hover { background: #154040; }
+        .settings-save-msg { text-align: center; font-size: 0.8rem; color: #2e7d32; margin-top: 8px; min-height: 18px; }
+
+        .name-fields-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+        @media (max-width: 480px) { .name-fields-grid { grid-template-columns: 1fr; } }
+
+        .en-name-hint {
+            font-size: 0.75rem;
+            color: #E8813A;
+            margin-top: 4px;
+            display: none;
+        }
     </style>
 </head>
 <body>
@@ -630,6 +704,55 @@
             <div class="stat-val" id="videoStatus">-</div>
             <div class="stat-label">فيديو الواجهة</div>
         </div>
+    </div>
+
+    <!-- RESTAURANT SETTINGS -->
+    <div class="section-card">
+        <h3><i class="fas fa-gear"></i>اعدادات المطعم</h3>
+
+        <div class="name-fields-grid">
+            <div class="settings-row">
+                <label><i class="fas fa-font"></i>اسم المطعم (عربي)</label>
+                <input type="text" id="sNameAr" class="name-input" placeholder="مطعمنا" dir="rtl">
+            </div>
+            <div class="settings-row">
+                <label><i class="fas fa-font"></i>Restaurant Name (English)</label>
+                <input type="text" id="sNameEn" placeholder="Our Restaurant" dir="ltr">
+            </div>
+        </div>
+
+        <div class="settings-grid">
+            <div class="settings-row">
+                <label><i class="fab fa-instagram"></i>Instagram</label>
+                <input type="url" id="sSocInstagram" placeholder="https://instagram.com/...">
+            </div>
+            <div class="settings-row">
+                <label><i class="fab fa-snapchat"></i>Snapchat</label>
+                <input type="url" id="sSocSnapchat" placeholder="https://snapchat.com/...">
+            </div>
+            <div class="settings-row">
+                <label><i class="fab fa-whatsapp"></i>WhatsApp</label>
+                <input type="url" id="sSocWhatsapp" placeholder="https://wa.me/964...">
+            </div>
+            <div class="settings-row">
+                <label><i class="fab fa-facebook"></i>Facebook</label>
+                <input type="url" id="sSocFacebook" placeholder="https://facebook.com/...">
+            </div>
+            <div class="settings-row">
+                <label><i class="fab fa-tiktok"></i>TikTok</label>
+                <input type="url" id="sSocTiktok" placeholder="https://tiktok.com/...">
+            </div>
+            <div class="settings-row">
+                <label><i class="fas fa-location-dot"></i>Google Maps</label>
+                <input type="url" id="sSocGooglemaps" placeholder="https://maps.google.com/...">
+            </div>
+        </div>
+
+        <button class="settings-save-btn" onclick="saveSettings()">
+            <i class="fas fa-floppy-disk"></i>
+            حفظ الاعدادات
+        </button>
+        <div class="settings-save-msg" id="settingsSaveMsg"></div>
     </div>
 
     <!-- VIDEO UPLOAD -->
@@ -695,8 +818,14 @@
             <input type="hidden" id="itemId">
 
             <div class="form-group">
-                <label>اسم الصنف *</label>
-                <input type="text" id="itemName" placeholder="مثال: حمص شوندر" required>
+                <label>اسم الصنف بالعربي *</label>
+                <input type="text" id="itemName" placeholder="مثال: حمص شوندر" required oninput="showEnHint()">
+                <div class="en-name-hint" id="enNameHint"><i class="fas fa-circle-info"></i> اكتب الاسم بالانجليزي في الخانة ادناه حتى يتغير للزبون عند اختيار اللغة الانجليزية</div>
+            </div>
+
+            <div class="form-group">
+                <label>Item Name in English</label>
+                <input type="text" id="itemNameEn" placeholder="e.g. Hummus" dir="ltr" style="text-align:left;">
             </div>
 
             <div class="form-group">
@@ -964,10 +1093,12 @@
         document.getElementById('modalTitle').textContent = item ? 'تعديل صنف' : 'اضافة صنف جديد';
         document.getElementById('itemId').value = item ? item.id : '';
         document.getElementById('itemName').value = item ? item.name : '';
+        document.getElementById('itemNameEn').value = item ? (item.name_en || '') : '';
         document.getElementById('itemDesc').value = item ? (item.description || '') : '';
         document.getElementById('itemPrice').value = item ? item.price : '';
         document.getElementById('itemCategory').value = item ? (item.category || '') : '';
         document.getElementById('itemImage').value = '';
+        document.getElementById('enNameHint').style.display = 'none';
         document.getElementById('imgPreview').style.display = 'none';
         document.getElementById('iconGridWrap').classList.remove('open');
 
@@ -1021,6 +1152,7 @@
 
         const formData = new FormData();
         formData.append('name', document.getElementById('itemName').value);
+        formData.append('name_en', document.getElementById('itemNameEn').value);
         formData.append('description', document.getElementById('itemDesc').value);
         formData.append('price', parseFloat(document.getElementById('itemPrice').value));
         formData.append('category', category);
@@ -1068,10 +1200,61 @@
         return d.innerHTML;
     }
 
+    function showEnHint() {
+        const hint = document.getElementById('enNameHint');
+        hint.style.display = document.getElementById('itemName').value.trim() ? 'block' : 'none';
+    }
+
+    async function loadSettings() {
+        try {
+            const res = await fetch('/api/public-settings');
+            const s = await res.json();
+            document.getElementById('sNameAr').value       = s.name_ar        || '';
+            document.getElementById('sNameEn').value       = s.name_en        || '';
+            document.getElementById('sSocInstagram').value = s.social_instagram || '';
+            document.getElementById('sSocSnapchat').value  = s.social_snapchat  || '';
+            document.getElementById('sSocWhatsapp').value  = s.social_whatsapp  || '';
+            document.getElementById('sSocFacebook').value  = s.social_facebook  || '';
+            document.getElementById('sSocTiktok').value    = s.social_tiktok    || '';
+            document.getElementById('sSocGooglemaps').value= s.social_googlemaps|| '';
+        } catch (e) {}
+    }
+
+    async function saveSettings() {
+        const btn = document.querySelector('.settings-save-btn');
+        const msg = document.getElementById('settingsSaveMsg');
+        btn.disabled = true;
+        btn.textContent = 'جاري الحفظ...';
+        try {
+            await api('/api/admin/settings', {
+                method: 'POST',
+                body: JSON.stringify({
+                    name_ar:           document.getElementById('sNameAr').value.trim(),
+                    name_en:           document.getElementById('sNameEn').value.trim(),
+                    social_instagram:  document.getElementById('sSocInstagram').value.trim(),
+                    social_snapchat:   document.getElementById('sSocSnapchat').value.trim(),
+                    social_whatsapp:   document.getElementById('sSocWhatsapp').value.trim(),
+                    social_facebook:   document.getElementById('sSocFacebook').value.trim(),
+                    social_tiktok:     document.getElementById('sSocTiktok').value.trim(),
+                    social_googlemaps: document.getElementById('sSocGooglemaps').value.trim(),
+                })
+            });
+            msg.textContent = 'تم حفظ الاعدادات بنجاح';
+            setTimeout(() => { msg.textContent = ''; }, 3000);
+        } catch (e) {
+            msg.style.color = '#c62828';
+            msg.textContent = 'خطأ في الحفظ';
+        } finally {
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fas fa-floppy-disk"></i> حفظ الاعدادات';
+        }
+    }
+
     loadStats();
     loadItems();
     checkVideo();
     loadCategoryIcons();
+    loadSettings();
 </script>
 </body>
 </html>

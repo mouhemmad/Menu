@@ -104,8 +104,27 @@ app.get('/admin', (req, res) => res.sendFile(path.join(__dirname, 'admin-login.h
 app.get('/admin/dashboard', (req, res) => res.sendFile(path.join(__dirname, 'dashboard.html')));
 
 app.get('/api/menu', (req, res) => {
-    const items = queryAll('SELECT id, name, description, price, category, image_url FROM menu_items ORDER BY category, name');
+    const items = queryAll(`
+        SELECT m.id, m.name, m.name_en, m.description, m.price, m.category, m.image_url,
+               ROUND(COALESCE(AVG(r.stars), 0), 1) as avg_rating,
+               COUNT(r.id) as rating_count
+        FROM menu_items m
+        LEFT JOIN ratings r ON r.item_id = m.id
+        GROUP BY m.id
+        ORDER BY m.category, m.name
+    `);
     res.json(items);
+});
+
+app.get('/api/public-settings', (req, res) => {
+    const keys = ['name_ar', 'name_en', 'social_instagram', 'social_snapchat',
+                  'social_whatsapp', 'social_facebook', 'social_tiktok', 'social_googlemaps'];
+    const result = {};
+    keys.forEach(k => {
+        const row = queryOne('SELECT value FROM settings WHERE key = ?', [k]);
+        result[k] = row ? row.value : '';
+    });
+    res.json(result);
 });
 
 app.get('/api/settings', (req, res) => {
@@ -143,16 +162,16 @@ app.get('/api/admin/menu', auth, (req, res) => {
 });
 
 app.post('/api/admin/menu', auth, uploadImage.single('image'), (req, res) => {
-    const { name, description, price, category } = req.body;
+    const { name, name_en, description, price, category } = req.body;
     const image_url = req.file ? '/uploads/images/' + req.file.filename : null;
-    run('INSERT INTO menu_items (name, description, price, category, image_url) VALUES (?, ?, ?, ?, ?)',
-        [name, description || '', parseFloat(price), category || 'عام', image_url]);
+    run('INSERT INTO menu_items (name, name_en, description, price, category, image_url) VALUES (?, ?, ?, ?, ?, ?)',
+        [name, name_en || '', description || '', parseFloat(price), category || 'عام', image_url]);
     const id = lastInsertId();
     res.json({ id, message: 'تمت الإضافة بنجاح' });
 });
 
 app.put('/api/admin/menu/:id', auth, uploadImage.single('image'), (req, res) => {
-    const { name, description, price, category } = req.body;
+    const { name, name_en, description, price, category } = req.body;
     const id = parseInt(req.params.id);
     if (req.file) {
         const old = queryOne('SELECT image_url FROM menu_items WHERE id = ?', [id]);
@@ -161,11 +180,11 @@ app.put('/api/admin/menu/:id', auth, uploadImage.single('image'), (req, res) => 
             if (fs.existsSync(oldPath)) try { fs.unlinkSync(oldPath); } catch (e) {}
         }
         const image_url = '/uploads/images/' + req.file.filename;
-        run('UPDATE menu_items SET name=?, description=?, price=?, category=?, image_url=? WHERE id=?',
-            [name, description || '', parseFloat(price), category || 'عام', image_url, id]);
+        run('UPDATE menu_items SET name=?, name_en=?, description=?, price=?, category=?, image_url=? WHERE id=?',
+            [name, name_en || '', description || '', parseFloat(price), category || 'عام', image_url, id]);
     } else {
-        run('UPDATE menu_items SET name=?, description=?, price=?, category=? WHERE id=?',
-            [name, description || '', parseFloat(price), category || 'عام', id]);
+        run('UPDATE menu_items SET name=?, name_en=?, description=?, price=?, category=? WHERE id=?',
+            [name, name_en || '', description || '', parseFloat(price), category || 'عام', id]);
     }
     res.json({ message: 'تم التحديث بنجاح' });
 });
@@ -184,6 +203,24 @@ app.delete('/api/admin/menu/:id', auth, (req, res) => {
 app.get('/api/categories', (req, res) => {
     const cats = queryAll('SELECT name, icon FROM categories ORDER BY name');
     res.json(cats);
+});
+
+app.post('/api/admin/settings', auth, (req, res) => {
+    const allowed = ['name_ar', 'name_en', 'social_instagram', 'social_snapchat',
+                     'social_whatsapp', 'social_facebook', 'social_tiktok', 'social_googlemaps'];
+    Object.entries(req.body).forEach(([k, v]) => {
+        if (allowed.includes(k)) run('INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)', [k, v]);
+    });
+    res.json({ message: 'تم الحفظ' });
+});
+
+app.post('/api/menu/:id/rate', (req, res) => {
+    const id = parseInt(req.params.id);
+    const stars = parseInt(req.body.stars);
+    if (!stars || stars < 1 || stars > 5) return res.status(400).json({ error: 'التقييم يجب أن يكون من 1 إلى 5' });
+    run('INSERT INTO ratings (item_id, stars) VALUES (?, ?)', [id, stars]);
+    const row = queryOne('SELECT ROUND(AVG(stars),1) as avg, COUNT(*) as count FROM ratings WHERE item_id = ?', [id]);
+    res.json({ average: row.avg || 0, count: row.count || 0 });
 });
 
 app.post('/api/admin/category-icon', auth, (req, res) => {
@@ -226,7 +263,14 @@ initSqlJs().then(SQL => {
             name TEXT PRIMARY KEY,
             icon TEXT DEFAULT 'fa-utensils'
         );
+        CREATE TABLE IF NOT EXISTS ratings (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            item_id INTEGER NOT NULL,
+            stars INTEGER NOT NULL,
+            created_at TEXT DEFAULT (datetime('now'))
+        );
     `);
+    try { db.run('ALTER TABLE menu_items ADD COLUMN name_en TEXT'); saveDB(); } catch(e) {}
     saveDB();
 
     const adminExists = queryOne('SELECT id FROM admin_users WHERE username = ?', ['admin']);
