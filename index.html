@@ -148,6 +148,48 @@
 
         .social-row a:hover { color: #E8813A; transform: scale(1.1); }
         .social-row a.hidden { display: none; }
+
+        .powered-by {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            border: 1px solid rgba(255,255,255,0.22);
+            border-radius: 50px;
+            padding: 7px 16px 7px 12px;
+            background: rgba(255,255,255,0.08);
+            backdrop-filter: blur(8px);
+            text-decoration: none;
+            cursor: pointer;
+            transition: background 0.2s, border-color 0.2s;
+            margin-top: 4px;
+        }
+        .powered-by:hover {
+            background: rgba(255,255,255,0.15);
+            border-color: rgba(255,255,255,0.4);
+        }
+        .powered-by img {
+            width: 22px;
+            height: 22px;
+            object-fit: contain;
+            border-radius: 6px;
+        }
+        .powered-by-text {
+            display: flex;
+            flex-direction: column;
+            line-height: 1.2;
+        }
+        .powered-by-text span:first-child {
+            font-size: 0.6rem;
+            color: rgba(255,255,255,0.5);
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+        .powered-by-text span:last-child {
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: #E8813A;
+            letter-spacing: 0.5px;
+        }
     </style>
 </head>
 <body>
@@ -174,6 +216,14 @@
             <a id="lnk-tiktok"    href="#" target="_blank"><i class="fab fa-tiktok"></i></a>
             <a id="lnk-facebook"  href="#" target="_blank"><i class="fab fa-facebook"></i></a>
         </div>
+
+        <a class="powered-by" href="#" id="poweredByLink" target="_blank">
+            <img src="/uploads/powered-logo.png" alt="logo">
+            <div class="powered-by-text">
+                <span>Powered by</span>
+                <span>Menuify</span>
+            </div>
+        </a>
     </div>
 </div>
 
