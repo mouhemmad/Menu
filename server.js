@@ -202,9 +202,31 @@ app.get('/api/categories', (req, res) => {
     res.json(cats);
 });
 
+app.get('/api/admin/me', auth, (req, res) => {
+    const user = queryOne('SELECT username FROM admin_users WHERE id = ?', [req.user.id]);
+    res.json({ username: user ? user.username : '' });
+});
+
 app.delete('/api/admin/reviews', auth, (req, res) => {
-    run('DELETE FROM reviews');
+    db.exec('DELETE FROM reviews');
+    saveDB();
     res.json({ message: 'تم مسح جميع التقييمات' });
+});
+
+app.put('/api/admin/credentials', auth, (req, res) => {
+    const { username, current_password, new_password } = req.body;
+    if (!username || !current_password || !new_password) {
+        return res.status(400).json({ error: 'جميع الحقول مطلوبة' });
+    }
+    const user = queryOne('SELECT * FROM admin_users WHERE id = ?', [req.user.id]);
+    if (!user || !bcrypt.compareSync(current_password, user.password_hash)) {
+        return res.status(401).json({ error: 'كلمة السر الحالية غير صحيحة' });
+    }
+    const existingUser = queryOne('SELECT id FROM admin_users WHERE username = ? AND id != ?', [username, req.user.id]);
+    if (existingUser) return res.status(400).json({ error: 'اسم المستخدم مستخدم مسبقاً' });
+    const hash = bcrypt.hashSync(new_password, 10);
+    run('UPDATE admin_users SET username = ?, password_hash = ? WHERE id = ?', [username, hash, req.user.id]);
+    res.json({ message: 'تم تحديث بيانات الدخول بنجاح' });
 });
 
 app.post('/api/admin/settings', auth, (req, res) => {

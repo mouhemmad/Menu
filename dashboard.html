@@ -943,6 +943,30 @@
         <div class="settings-save-msg" id="settingsSaveMsg"></div>
     </div>
 
+    <!-- CHANGE CREDENTIALS -->
+    <div class="section-card">
+        <h3><i class="fas fa-lock"></i>تغيير بيانات الدخول</h3>
+
+        <div class="settings-row" style="margin-bottom:12px;">
+            <label><i class="fas fa-user"></i>اسم المستخدم الجديد</label>
+            <input type="text" id="cUsername" placeholder="admin" dir="ltr" autocomplete="username" style="padding:10px 12px;border:1.5px solid #e0e0e0;border-radius:10px;font-size:0.88rem;font-family:inherit;outline:none;width:100%;transition:border-color 0.2s;">
+        </div>
+        <div class="settings-row" style="margin-bottom:12px;">
+            <label><i class="fas fa-key"></i>كلمة السر الحالية</label>
+            <input type="password" id="cCurrentPass" placeholder="••••••••" dir="ltr" autocomplete="current-password" style="padding:10px 12px;border:1.5px solid #e0e0e0;border-radius:10px;font-size:0.88rem;font-family:inherit;outline:none;width:100%;transition:border-color 0.2s;">
+        </div>
+        <div class="settings-row" style="margin-bottom:18px;">
+            <label><i class="fas fa-lock"></i>كلمة السر الجديدة</label>
+            <input type="password" id="cNewPass" placeholder="••••••••" dir="ltr" autocomplete="new-password" style="padding:10px 12px;border:1.5px solid #e0e0e0;border-radius:10px;font-size:0.88rem;font-family:inherit;outline:none;width:100%;transition:border-color 0.2s;">
+        </div>
+
+        <button class="settings-save-btn" onclick="saveCredentials()">
+            <i class="fas fa-shield-halved"></i>
+            تحديث بيانات الدخول
+        </button>
+        <div class="settings-save-msg" id="credentialsSaveMsg"></div>
+    </div>
+
     <!-- VIDEO UPLOAD -->
     <div class="section-card">
         <h3><i class="fas fa-video"></i>فيديو الواجهة الرئيسية</h3>
@@ -1443,10 +1467,46 @@
     async function clearAllReviews() {
         if (!confirm('هل أنت متأكد من مسح جميع التقييمات؟ لا يمكن التراجع عن هذا الإجراء.')) return;
         try {
-            await api('/api/admin/reviews', { method: 'DELETE' });
+            const res = await api('/api/admin/reviews', { method: 'DELETE' });
+            if (!res.ok) throw new Error();
             loadRatingsStats();
         } catch (e) {
             alert('خطأ في مسح التقييمات');
+        }
+    }
+
+    async function saveCredentials() {
+        const btn = document.querySelector('#credentialsSaveMsg').previousElementSibling;
+        const msg = document.getElementById('credentialsSaveMsg');
+        const username = document.getElementById('cUsername').value.trim();
+        const current_password = document.getElementById('cCurrentPass').value;
+        const new_password = document.getElementById('cNewPass').value;
+        if (!username || !current_password || !new_password) {
+            msg.style.color = '#c62828';
+            msg.textContent = 'يرجى تعبئة جميع الحقول';
+            return;
+        }
+        btn.disabled = true;
+        btn.textContent = 'جاري التحديث...';
+        msg.textContent = '';
+        try {
+            const res = await api('/api/admin/credentials', {
+                method: 'PUT',
+                body: JSON.stringify({ username, current_password, new_password })
+            });
+            const data = await res.json();
+            if (!res.ok) throw new Error(data.error || 'خطأ');
+            msg.style.color = '#2e7d32';
+            msg.textContent = 'تم تحديث بيانات الدخول بنجاح';
+            document.getElementById('cCurrentPass').value = '';
+            document.getElementById('cNewPass').value = '';
+            setTimeout(() => { msg.textContent = ''; }, 4000);
+        } catch (e) {
+            msg.style.color = '#c62828';
+            msg.textContent = e.message || 'خطأ في التحديث';
+        } finally {
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fas fa-shield-halved"></i> تحديث بيانات الدخول';
         }
     }
 
@@ -1551,6 +1611,13 @@
     loadCategoryIcons();
     loadSettings();
     loadRatingsStats();
+    (async () => {
+        try {
+            const res = await api('/api/admin/me');
+            const d = await res.json();
+            if (d.username) document.getElementById('cUsername').value = d.username;
+        } catch(e) {}
+    })();
 </script>
 </body>
 </html>
