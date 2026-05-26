@@ -1432,7 +1432,7 @@
         const container = document.getElementById('ratingsContent');
         try {
             const res = await api('/api/admin/reviews/stats');
-            const { totals, dist, recent } = res;
+            const { totals, dist, recent } = await res.json();
 
             if (!totals || totals.total === 0) {
                 container.innerHTML = `<div class="no-reviews-msg"><i class="fas fa-star"></i>لا توجد تقييمات بعد</div>`;

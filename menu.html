@@ -20,7 +20,6 @@
             direction: rtl;
         }
 
-        /* HEADER */
         .menu-header {
             background: #1a5252;
             padding: 14px 18px;
@@ -54,7 +53,6 @@
             letter-spacing: 0.5px;
         }
 
-        /* CATEGORY BAR */
         .category-bar {
             background: #fff;
             padding: 14px 0;
@@ -95,38 +93,19 @@
             box-shadow: 0 1px 4px rgba(0,0,0,0.07);
         }
 
-        .cat-icon-wrap i {
-            font-size: 1.6rem;
-            color: #888;
-            transition: color 0.2s;
-        }
+        .cat-icon-wrap i { font-size: 1.6rem; color: #888; transition: color 0.2s; }
 
-        .category-item.active .cat-icon-wrap {
-            background: #E8813A;
-            box-shadow: 0 4px 12px rgba(232,129,58,0.35);
-        }
-
-        .category-item.active .cat-icon-wrap i {
-            color: #fff;
-        }
+        .category-item.active .cat-icon-wrap { background: #E8813A; box-shadow: 0 4px 12px rgba(232,129,58,0.35); }
+        .category-item.active .cat-icon-wrap i { color: #fff; }
 
         .cat-label {
-            font-size: 0.72rem;
-            color: #666;
-            font-weight: 500;
-            text-align: center;
-            max-width: 68px;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
+            font-size: 0.72rem; color: #666; font-weight: 500;
+            text-align: center; max-width: 68px;
+            white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
         }
 
-        .category-item.active .cat-label {
-            color: #E8813A;
-            font-weight: 700;
-        }
+        .category-item.active .cat-label { color: #E8813A; font-weight: 700; }
 
-        /* SECTION TITLE */
         .section-title {
             text-align: center;
             font-size: 1.2rem;
@@ -135,15 +114,13 @@
             padding: 20px 16px 12px;
         }
 
-        /* GRID */
         .items-grid {
             display: grid;
             grid-template-columns: 1fr 1fr;
             gap: 12px;
-            padding: 0 12px 100px;
+            padding: 0 12px 16px;
         }
 
-        /* CARD */
         .item-card {
             background: #fff;
             border-radius: 16px;
@@ -153,12 +130,10 @@
             transition: transform 0.15s, box-shadow 0.15s;
             display: flex;
             flex-direction: column;
+            position: relative;
         }
 
-        .item-card:active {
-            transform: scale(0.97);
-            box-shadow: 0 1px 4px rgba(0,0,0,0.1);
-        }
+        .item-card:active { transform: scale(0.97); box-shadow: 0 1px 4px rgba(0,0,0,0.1); }
 
         .card-img-wrap {
             position: relative;
@@ -168,233 +143,357 @@
         }
 
         .card-img-wrap img {
-            position: absolute;
-            inset: 0;
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
+            position: absolute; inset: 0;
+            width: 100%; height: 100%; object-fit: cover;
         }
 
         .card-img-wrap .no-img-icon {
-            position: absolute;
-            inset: 0;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: #bbb;
-            font-size: 2rem;
+            position: absolute; inset: 0;
+            display: flex; align-items: center; justify-content: center;
+            color: #bbb; font-size: 2rem;
         }
 
         .card-info {
             background: #E8813A;
-            padding: 10px 12px;
+            padding: 10px 12px 10px;
             flex: 1;
             display: flex;
             flex-direction: column;
             gap: 4px;
         }
 
-        .card-name {
-            color: #fff;
-            font-size: 0.88rem;
-            font-weight: 700;
-            line-height: 1.3;
-            text-align: right;
+        .card-name { color: #fff; font-size: 0.88rem; font-weight: 700; line-height: 1.3; text-align: right; }
+        .card-price { color: rgba(255,255,255,0.9); font-size: 0.82rem; font-weight: 600; text-align: right; }
+
+        /* CARD ADD BUTTON */
+        .card-add-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: 6px;
         }
 
-        .card-price {
-            color: rgba(255,255,255,0.9);
-            font-size: 0.82rem;
-            font-weight: 600;
-            text-align: right;
+        .card-qty-controls {
+            display: flex;
+            align-items: center;
+            gap: 6px;
         }
+
+        .card-qty-btn {
+            width: 24px; height: 24px;
+            border-radius: 50%;
+            border: none;
+            background: rgba(255,255,255,0.3);
+            color: #fff;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            transition: background 0.15s;
+            line-height: 1;
+        }
+        .card-qty-btn:active { background: rgba(255,255,255,0.5); }
+
+        .card-qty-num {
+            color: #fff;
+            font-size: 0.85rem;
+            font-weight: 700;
+            min-width: 14px;
+            text-align: center;
+        }
+
+        .card-plus-btn {
+            width: 28px; height: 28px;
+            border-radius: 50%;
+            border: none;
+            background: rgba(255,255,255,0.9);
+            color: #E8813A;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            transition: background 0.15s, transform 0.1s;
+            flex-shrink: 0;
+        }
+        .card-plus-btn:active { transform: scale(0.9); }
 
         /* MODAL */
         .modal-overlay {
             display: none;
-            position: fixed;
-            inset: 0;
+            position: fixed; inset: 0;
             background: rgba(0,0,0,0.6);
             z-index: 200;
-            align-items: flex-end;
-            justify-content: center;
+            align-items: flex-end; justify-content: center;
         }
 
-        .modal-overlay.open {
-            display: flex;
-        }
+        .modal-overlay.open { display: flex; }
 
         .modal-sheet {
-            background: #fff;
-            width: 100%;
-            max-width: 480px;
-            border-radius: 24px 24px 0 0;
-            overflow: hidden;
-            animation: slideUp 0.3s ease;
-            max-height: 92vh;
-            display: flex;
-            flex-direction: column;
+            background: #fff; width: 100%; max-width: 480px;
+            border-radius: 24px 24px 0 0; overflow: hidden;
+            animation: slideUp 0.3s ease; max-height: 92vh;
+            display: flex; flex-direction: column;
         }
 
-        @keyframes slideUp {
-            from { transform: translateY(100%); }
-            to { transform: translateY(0); }
-        }
+        @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
 
         .modal-img-wrap {
-            position: relative;
-            height: 300px;
-            background: #e8e0d8;
-            flex-shrink: 0;
+            position: relative; height: 300px;
+            background: #e8e0d8; flex-shrink: 0;
         }
 
-        .modal-img-wrap img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-        }
+        .modal-img-wrap img { width: 100%; height: 100%; object-fit: cover; }
 
         .modal-img-wrap .no-img-placeholder {
-            width: 100%;
-            height: 100%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: #bbb;
-            font-size: 4rem;
+            width: 100%; height: 100%;
+            display: flex; align-items: center; justify-content: center;
+            color: #bbb; font-size: 4rem;
         }
 
         .modal-close {
-            position: absolute;
-            top: 14px;
-            left: 14px;
-            width: 36px;
-            height: 36px;
-            background: rgba(255,255,255,0.9);
-            border: none;
-            border-radius: 50%;
-            font-size: 1rem;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: #333;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+            position: absolute; top: 14px; left: 14px;
+            width: 36px; height: 36px;
+            background: rgba(255,255,255,0.9); border: none; border-radius: 50%;
+            font-size: 1rem; cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            color: #333; box-shadow: 0 2px 8px rgba(0,0,0,0.2);
         }
 
-        .modal-body {
-            padding: 20px 20px 0;
-            overflow-y: auto;
-        }
+        .modal-body { padding: 20px 20px 0; overflow-y: auto; }
+        .modal-name { font-size: 1.3rem; font-weight: 700; color: #1a1a1a; text-align: right; }
+        .modal-price { font-size: 1rem; color: #E8813A; font-weight: 600; margin-top: 4px; text-align: right; }
+        .modal-desc { font-size: 0.9rem; color: #666; line-height: 1.6; margin-top: 10px; text-align: right; }
 
-        .modal-name {
-            font-size: 1.3rem;
-            font-weight: 700;
-            color: #1a1a1a;
-            text-align: right;
-        }
-
-        .modal-price {
-            font-size: 1rem;
-            color: #E8813A;
-            font-weight: 600;
-            margin-top: 4px;
-            text-align: right;
-        }
-
-        .modal-desc {
-            font-size: 0.9rem;
-            color: #666;
-            line-height: 1.6;
-            margin-top: 10px;
-            text-align: right;
-        }
-
-        .modal-footer {
-            padding: 16px 20px 24px;
-        }
+        .modal-footer { padding: 16px 20px 24px; }
 
         .add-btn {
-            width: 100%;
-            padding: 16px;
-            background: #E8813A;
-            color: #fff;
-            border: none;
-            border-radius: 14px;
-            font-size: 1rem;
-            font-weight: 700;
-            font-family: inherit;
-            cursor: pointer;
-            transition: background 0.2s;
+            width: 100%; padding: 16px;
+            background: #E8813A; color: #fff; border: none;
+            border-radius: 14px; font-size: 1rem; font-weight: 700;
+            font-family: inherit; cursor: pointer; transition: background 0.2s;
         }
-
         .add-btn:active { background: #cf6d2a; }
 
         /* EMPTY / LOADING */
-        .state-msg {
-            grid-column: 1 / -1;
-            text-align: center;
-            padding: 60px 20px;
-            color: #999;
-            font-size: 1rem;
-        }
-
-        .state-msg i {
-            font-size: 2.5rem;
-            margin-bottom: 12px;
-            display: block;
-            color: #ddd;
-        }
+        .state-msg { grid-column: 1 / -1; text-align: center; padding: 60px 20px; color: #999; font-size: 1rem; }
+        .state-msg i { font-size: 2.5rem; margin-bottom: 12px; display: block; color: #ddd; }
 
         /* SEARCH BAR */
-        .search-bar {
-            display: none;
-            padding: 10px 16px;
-            background: #fff;
-            border-bottom: 1px solid #e8e0d8;
-        }
-
+        .search-bar { display: none; padding: 10px 16px; background: #fff; border-bottom: 1px solid #e8e0d8; }
         .search-bar.open { display: block; }
-
         .search-input {
-            width: 100%;
-            padding: 10px 16px;
-            border-radius: 12px;
-            border: 1.5px solid #ddd;
-            font-size: 0.95rem;
-            font-family: inherit;
-            outline: none;
-            direction: rtl;
+            width: 100%; padding: 10px 16px; border-radius: 12px;
+            border: 1.5px solid #ddd; font-size: 0.95rem;
+            font-family: inherit; outline: none; direction: rtl;
         }
-
         .search-input:focus { border-color: #E8813A; }
 
-        /* FLOATING RATE BUTTON */
-        .float-rate-btn {
+        /* CART FAB */
+        .cart-fab {
             position: fixed;
             bottom: 24px;
             left: 50%;
             transform: translateX(-50%);
+            background: #1a5252;
+            color: #fff;
+            border: none;
+            padding: 14px 24px;
+            border-radius: 50px;
+            font-family: inherit;
+            font-size: 0.92rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: none;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 6px 24px rgba(26,82,82,0.45);
+            z-index: 150;
+            transition: transform 0.2s, box-shadow 0.2s;
+            white-space: nowrap;
+        }
+        .cart-fab.visible { display: flex; }
+        .cart-fab:active { transform: translateX(-50%) scale(0.97); }
+
+        .cart-fab-left { display: flex; align-items: center; gap: 8px; }
+        .cart-fab-count {
+            background: #E8813A;
+            color: #fff;
+            font-size: 0.75rem;
+            font-weight: 800;
+            width: 22px; height: 22px;
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .cart-fab-total {
+            font-size: 0.88rem;
+            color: rgba(255,255,255,0.85);
+            font-weight: 600;
+        }
+
+        /* RATE FAB */
+        .float-rate-btn {
+            position: fixed;
+            bottom: 24px;
+            right: 16px;
             background: #E8813A;
             color: #fff;
             border: none;
-            padding: 14px 28px;
+            padding: 12px 16px;
             border-radius: 50px;
             font-family: inherit;
-            font-size: 0.9rem;
+            font-size: 0.82rem;
             font-weight: 700;
             cursor: pointer;
             display: flex;
             align-items: center;
-            gap: 8px;
-            box-shadow: 0 6px 24px rgba(232,129,58,0.45);
-            z-index: 100;
-            transition: background 0.2s, transform 0.15s, box-shadow 0.2s;
+            gap: 6px;
+            box-shadow: 0 6px 20px rgba(232,129,58,0.4);
+            z-index: 150;
             text-decoration: none;
             white-space: nowrap;
+            transition: background 0.2s;
         }
-        .float-rate-btn:hover { background: #cf6d2a; box-shadow: 0 8px 30px rgba(232,129,58,0.55); transform: translateX(-50%) translateY(-2px); }
-        .float-rate-btn:active { transform: translateX(-50%) scale(0.97); }
+        .float-rate-btn:active { background: #cf6d2a; }
+
+        /* CART DRAWER */
+        .cart-overlay {
+            display: none;
+            position: fixed; inset: 0;
+            background: rgba(0,0,0,0.55);
+            z-index: 300;
+            align-items: flex-end; justify-content: center;
+        }
+        .cart-overlay.open { display: flex; }
+
+        .cart-sheet {
+            background: #fff;
+            width: 100%; max-width: 480px;
+            border-radius: 24px 24px 0 0;
+            max-height: 85vh;
+            display: flex; flex-direction: column;
+            animation: slideUp 0.3s ease;
+        }
+
+        .cart-header {
+            padding: 20px 20px 14px;
+            display: flex; align-items: center; justify-content: space-between;
+            border-bottom: 1px solid #f0f0f0;
+            flex-shrink: 0;
+        }
+
+        .cart-header h3 { font-size: 1.1rem; font-weight: 700; color: #1a1a1a; }
+
+        .cart-close {
+            width: 34px; height: 34px;
+            background: #f0f0f0; border: none; border-radius: 50%;
+            cursor: pointer; display: flex; align-items: center; justify-content: center;
+            color: #666; font-size: 0.95rem;
+        }
+
+        .cart-items { flex: 1; overflow-y: auto; padding: 12px 16px; }
+
+        .cart-item-row {
+            display: flex; align-items: center; gap: 12px;
+            padding: 12px 0;
+            border-bottom: 1px solid #f5f5f5;
+        }
+        .cart-item-row:last-child { border-bottom: none; }
+
+        .cart-item-img {
+            width: 54px; height: 54px; border-radius: 10px;
+            object-fit: cover; background: #e8e0d8; flex-shrink: 0;
+        }
+        .cart-item-no-img {
+            width: 54px; height: 54px; border-radius: 10px;
+            background: #e8e0d8; flex-shrink: 0;
+            display: flex; align-items: center; justify-content: center;
+            color: #bbb; font-size: 1.3rem;
+        }
+
+        .cart-item-info { flex: 1; min-width: 0; }
+        .cart-item-name { font-size: 0.88rem; font-weight: 700; color: #1a1a1a; }
+        .cart-item-price { font-size: 0.8rem; color: #E8813A; font-weight: 600; margin-top: 2px; }
+
+        .cart-item-controls {
+            display: flex; align-items: center; gap: 8px; flex-shrink: 0;
+        }
+
+        .qty-btn {
+            width: 28px; height: 28px; border-radius: 50%;
+            border: 1.5px solid #e0e0e0; background: #fff;
+            color: #333; font-size: 1rem; font-weight: 700;
+            cursor: pointer; display: flex; align-items: center; justify-content: center;
+            transition: all 0.15s;
+        }
+        .qty-btn:hover { border-color: #E8813A; color: #E8813A; }
+
+        .qty-num { font-size: 0.9rem; font-weight: 700; min-width: 20px; text-align: center; }
+
+        .cart-footer {
+            padding: 16px 20px 28px;
+            border-top: 1px solid #f0f0f0;
+            flex-shrink: 0;
+        }
+
+        .cart-total-row {
+            display: flex; align-items: center; justify-content: space-between;
+            margin-bottom: 14px;
+        }
+        .cart-total-label { font-size: 0.9rem; color: #888; font-weight: 600; }
+        .cart-total-val { font-size: 1.4rem; font-weight: 800; color: #1a1a1a; }
+
+        .cart-clear-btn {
+            width: 100%; padding: 14px;
+            background: #f0edea; color: #888;
+            border: none; border-radius: 12px;
+            font-size: 0.88rem; font-weight: 600;
+            font-family: inherit; cursor: pointer; transition: background 0.2s;
+        }
+        .cart-clear-btn:hover { background: #e8e0d8; }
+
+        .cart-empty-msg {
+            text-align: center; padding: 40px 20px;
+            color: #bbb; font-size: 0.9rem;
+        }
+        .cart-empty-msg i { font-size: 2.5rem; display: block; margin-bottom: 10px; color: #ddd; }
+
+        /* POWERED BY - bottom of menu */
+        .menu-footer {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 16px;
+            padding: 20px 16px 110px;
+        }
+
+        .powered-by-menu {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            border: 1px solid rgba(26,82,82,0.18);
+            border-radius: 50px;
+            padding: 7px 16px 7px 12px;
+            background: rgba(26,82,82,0.05);
+            text-decoration: none;
+            cursor: pointer;
+            transition: background 0.2s, border-color 0.2s;
+        }
+        .powered-by-menu:hover { background: rgba(26,82,82,0.1); }
+
+        .powered-by-menu img {
+            width: 22px; height: 22px;
+            object-fit: contain; border-radius: 6px;
+        }
+        .powered-by-menu-text {
+            display: flex; flex-direction: column; line-height: 1.2;
+        }
+        .powered-by-menu-text span:first-child {
+            font-size: 0.6rem; color: #aaa;
+            letter-spacing: 1px; text-transform: uppercase;
+        }
+        .powered-by-menu-text span:last-child {
+            font-size: 0.78rem; font-weight: 700; color: #1a5252; letter-spacing: 0.5px;
+        }
     </style>
 </head>
 <body>
@@ -422,11 +521,33 @@
 
 <div class="items-grid" id="itemsGrid"></div>
 
+<div class="menu-footer">
+    <a class="powered-by-menu" href="#" id="poweredByMenuLink" target="_blank">
+        <img src="/uploads/powered-logo.png" alt="logo">
+        <div class="powered-by-menu-text">
+            <span>Powered by</span>
+            <span>Menu</span>
+        </div>
+    </a>
+</div>
+
+<!-- RATE BUTTON -->
 <a href="/rate" class="float-rate-btn">
     <i class="fas fa-star"></i>
     قيّم تجربتك
 </a>
 
+<!-- CART FAB -->
+<button class="cart-fab" id="cartFab" onclick="openCart()">
+    <div class="cart-fab-left">
+        <i class="fas fa-bag-shopping"></i>
+        <span class="cart-fab-count" id="cartCount">0</span>
+    </div>
+    <span>عرض الطلب</span>
+    <span class="cart-fab-total" id="cartFabTotal"></span>
+</button>
+
+<!-- ITEM MODAL -->
 <div class="modal-overlay" id="modalOverlay" onclick="closeModal(event)">
     <div class="modal-sheet">
         <div class="modal-img-wrap" id="modalImgWrap">
@@ -440,8 +561,20 @@
             <div class="modal-desc" id="modalDesc"></div>
         </div>
         <div class="modal-footer">
-            <button class="add-btn" id="modalAddBtn">اضف الى طلبي</button>
+            <button class="add-btn" id="modalAddBtn" onclick="addFromModal()">اضف الى طلبي</button>
         </div>
+    </div>
+</div>
+
+<!-- CART DRAWER -->
+<div class="cart-overlay" id="cartOverlay" onclick="closeCartOutside(event)">
+    <div class="cart-sheet">
+        <div class="cart-header">
+            <h3><i class="fas fa-bag-shopping" style="color:#E8813A;margin-left:8px;"></i>طلبي</h3>
+            <button class="cart-close" onclick="closeCart()"><i class="fas fa-xmark"></i></button>
+        </div>
+        <div class="cart-items" id="cartItems"></div>
+        <div class="cart-footer" id="cartFooter"></div>
     </div>
 </div>
 
@@ -453,6 +586,7 @@
     let currentLang = localStorage.getItem('lang') || 'ar';
     let siteSettings = {};
     let currentModalItemId = null;
+    let cart = {};
 
     function getCatIcon(cat) { return categoryIconMap[cat] || 'fa-utensils'; }
 
@@ -510,8 +644,9 @@
     }
 
     function setCategory(cat) { activeCategory = cat; buildCategories(); renderItems(); }
-
     function filterItems() { searchQuery = document.getElementById('searchInput').value.trim(); renderItems(); }
+
+    function getCartQty(id) { return cart[id] ? cart[id].qty : 0; }
 
     function renderItems() {
         const grid = document.getElementById('itemsGrid');
@@ -537,6 +672,15 @@
 
         grid.innerHTML = filtered.map(item => {
             const name = displayName(item);
+            const qty = getCartQty(item.id);
+            const controls = qty > 0
+                ? `<div class="card-qty-controls">
+                     <button class="card-qty-btn" onclick="event.stopPropagation();changeQty(${item.id},-1)">−</button>
+                     <span class="card-qty-num">${qty}</span>
+                     <button class="card-qty-btn" onclick="event.stopPropagation();changeQty(${item.id},1)">+</button>
+                   </div>`
+                : `<button class="card-plus-btn" onclick="event.stopPropagation();addToCart(${item.id})">+</button>`;
+
             return `
             <div class="item-card" onclick="openModal(${item.id})">
                 <div class="card-img-wrap">
@@ -547,10 +691,133 @@
                 </div>
                 <div class="card-info">
                     <div class="card-name">${escHtml(name)}</div>
-                    <div class="card-price">${Number(item.price).toLocaleString()} IQD</div>
+                    <div class="card-add-row">
+                        <div class="card-price">${Number(item.price).toLocaleString()} IQD</div>
+                        ${controls}
+                    </div>
                 </div>
             </div>`;
         }).join('');
+    }
+
+    function addToCart(id) {
+        const item = allItems.find(i => i.id === id);
+        if (!item) return;
+        if (cart[id]) cart[id].qty++;
+        else cart[id] = { item, qty: 1 };
+        updateCartUI();
+        renderItems();
+    }
+
+    function changeQty(id, delta) {
+        if (!cart[id]) return;
+        cart[id].qty += delta;
+        if (cart[id].qty <= 0) delete cart[id];
+        updateCartUI();
+        renderItems();
+    }
+
+    function cartTotal() {
+        return Object.values(cart).reduce((s, e) => s + e.item.price * e.qty, 0);
+    }
+
+    function cartItemCount() {
+        return Object.values(cart).reduce((s, e) => s + e.qty, 0);
+    }
+
+    function updateCartUI() {
+        const count = cartItemCount();
+        const total = cartTotal();
+        const fab = document.getElementById('cartFab');
+        if (count > 0) {
+            fab.classList.add('visible');
+            document.getElementById('cartCount').textContent = count;
+            document.getElementById('cartFabTotal').textContent = `${total.toLocaleString()} IQD`;
+        } else {
+            fab.classList.remove('visible');
+        }
+    }
+
+    function openCart() {
+        renderCartDrawer();
+        document.getElementById('cartOverlay').classList.add('open');
+        document.body.style.overflow = 'hidden';
+    }
+
+    function closeCart() {
+        document.getElementById('cartOverlay').classList.remove('open');
+        document.body.style.overflow = '';
+    }
+
+    function closeCartOutside(e) {
+        if (e.target === document.getElementById('cartOverlay')) closeCart();
+    }
+
+    function renderCartDrawer() {
+        const entries = Object.values(cart);
+        const itemsEl = document.getElementById('cartItems');
+        const footerEl = document.getElementById('cartFooter');
+
+        if (entries.length === 0) {
+            itemsEl.innerHTML = `<div class="cart-empty-msg"><i class="fas fa-bag-shopping"></i>${currentLang === 'en' ? 'Your order is empty' : 'طلبك فارغ'}</div>`;
+            footerEl.innerHTML = '';
+            return;
+        }
+
+        itemsEl.innerHTML = entries.map(({ item, qty }) => {
+            const name = displayName(item);
+            const imgHtml = item.image_url
+                ? `<img class="cart-item-img" src="${item.image_url}" alt="${escHtml(name)}">`
+                : `<div class="cart-item-no-img"><i class="fas fa-utensils"></i></div>`;
+            return `
+            <div class="cart-item-row">
+                ${imgHtml}
+                <div class="cart-item-info">
+                    <div class="cart-item-name">${escHtml(name)}</div>
+                    <div class="cart-item-price">${(item.price * qty).toLocaleString()} IQD</div>
+                </div>
+                <div class="cart-item-controls">
+                    <button class="qty-btn" onclick="cartChangeQty(${item.id},-1)">−</button>
+                    <span class="qty-num">${qty}</span>
+                    <button class="qty-btn" onclick="cartChangeQty(${item.id},1)">+</button>
+                </div>
+            </div>`;
+        }).join('');
+
+        const total = cartTotal();
+        footerEl.innerHTML = `
+            <div class="cart-total-row">
+                <span class="cart-total-label">${currentLang === 'en' ? 'Total' : 'المجموع النهائي'}</span>
+                <span class="cart-total-val">${total.toLocaleString()} IQD</span>
+            </div>
+            <button class="cart-clear-btn" onclick="clearCart()">
+                <i class="fas fa-trash" style="margin-left:6px;"></i>
+                ${currentLang === 'en' ? 'Clear order' : 'مسح الطلب'}
+            </button>
+        `;
+    }
+
+    function cartChangeQty(id, delta) {
+        if (!cart[id]) return;
+        cart[id].qty += delta;
+        if (cart[id].qty <= 0) delete cart[id];
+        updateCartUI();
+        renderItems();
+        renderCartDrawer();
+    }
+
+    function clearCart() {
+        cart = {};
+        updateCartUI();
+        renderItems();
+        closeCart();
+    }
+
+    function addFromModal() {
+        if (currentModalItemId) {
+            addToCart(currentModalItemId);
+            closeModalDirect();
+        }
     }
 
     function openModal(id) {
@@ -570,7 +837,7 @@
         document.getElementById('modalPrice').textContent = `IQD ${Number(item.price).toLocaleString()}`;
         document.getElementById('modalDesc').textContent = item.description || '';
         document.getElementById('modalAddBtn').textContent =
-            currentLang === 'en' ? `Add to my order (IQD ${Number(item.price).toLocaleString()})` : `اضف الى طلبي (IQD ${Number(item.price).toLocaleString()})`;
+            currentLang === 'en' ? `Add to my order` : `اضف الى طلبي`;
 
         document.getElementById('modalOverlay').classList.add('open');
         document.body.style.overflow = 'hidden';
