@@ -5,6 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>القائمة</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Tenor+Sans&display=swap" rel="stylesheet">
     <style>
         @font-face { font-family:'Graphik'; src:url('/fonts/GraphikArabic-Bold.woff2') format('woff2'); font-weight:700; }
         @font-face { font-family:'Graphik'; src:url('/fonts/GraphikArabic-SemiBold.woff2') format('woff2'); font-weight:600; }
@@ -23,12 +26,17 @@
         .menu-header {
             background: #1a5252;
             padding: 14px 18px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
             position: sticky;
             top: 0;
             z-index: 100;
+        }
+
+        .menu-header-inner {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
         }
 
         .header-icon {
@@ -50,7 +58,11 @@
             color: #fff;
             font-size: 1.1rem;
             font-weight: 700;
-            letter-spacing: 0.5px;
+            letter-spacing: 1px;
+            font-family: 'Tenor Sans', 'Graphik', serif;
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
         }
 
         .category-bar {
@@ -499,13 +511,15 @@
 <body>
 
 <header class="menu-header">
-    <div class="header-icon" onclick="window.location.href='/'">
-        <i class="fas fa-arrow-right"></i>
-    </div>
-    <div class="header-title" id="headerTitle">مطعمنا</div>
-    <div style="display:flex;gap:4px;align-items:center;">
-        <div class="header-icon" onclick="toggleLang()" title="تغيير اللغة" style="min-width:38px;font-size:0.7rem;font-weight:700;letter-spacing:1px;" id="langToggleBtn">EN</div>
-        <div class="header-icon" onclick="toggleSearch()"><i class="fas fa-magnifying-glass"></i></div>
+    <div class="menu-header-inner">
+        <div class="header-icon" onclick="window.location.href='/'">
+            <i class="fas fa-arrow-right"></i>
+        </div>
+        <div class="header-title" id="headerTitle">مطعمنا</div>
+        <div style="display:flex;gap:4px;align-items:center;">
+            <div class="header-icon" onclick="toggleLang()" title="تغيير اللغة" style="min-width:38px;font-size:0.7rem;font-weight:700;letter-spacing:1px;" id="langToggleBtn">EN</div>
+            <div class="header-icon" onclick="toggleSearch()"><i class="fas fa-magnifying-glass"></i></div>
+        </div>
     </div>
 </header>
 
@@ -526,7 +540,7 @@
         <img src="/uploads/powered-logo.png" alt="logo">
         <div class="powered-by-menu-text">
             <span>Powered by</span>
-            <span>Menu</span>
+            <span>Menuweb</span>
         </div>
     </a>
 </div>

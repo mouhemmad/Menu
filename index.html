@@ -5,6 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>مطعمنا</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Tenor+Sans&display=swap" rel="stylesheet">
     <style>
         @font-face {
             font-family: 'Graphik';
@@ -89,7 +92,8 @@
 
         .subtitle {
             font-size: 0.7rem;
-            font-weight: 500;
+            font-weight: 400;
+            font-family: 'Tenor Sans', serif;
             letter-spacing: 4px;
             color: rgba(255,255,255,0.65);
             text-transform: uppercase;
@@ -124,10 +128,11 @@
         .restaurant-name {
             font-size: 2.6rem;
             font-weight: 700;
+            font-family: 'Tenor Sans', 'Graphik', serif;
             color: #fff;
             text-align: center;
             line-height: 1.1;
-            letter-spacing: -0.5px;
+            letter-spacing: 1px;
             text-shadow: 0 2px 24px rgba(0,0,0,0.5);
             margin-bottom: 28px;
         }
@@ -252,7 +257,8 @@
             const lang = localStorage.getItem('lang') || 'ar';
             const name = (lang === 'en' && s.name_en) ? s.name_en : (s.name_ar || 'مطعمنا');
             document.getElementById('restaurantName').textContent = name;
-            if (s.name_en) document.title = s.name_en;
+            document.title = name;
+            if (s.subtitle) document.getElementById('subtitleEl').textContent = s.subtitle;
 
             const social = {
                 instagram: s.social_instagram,

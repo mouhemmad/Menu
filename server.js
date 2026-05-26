@@ -114,7 +114,7 @@ app.get('/api/menu', (req, res) => {
 });
 
 app.get('/api/public-settings', (req, res) => {
-    const keys = ['name_ar', 'name_en', 'social_instagram', 'social_snapchat',
+    const keys = ['name_ar', 'name_en', 'subtitle', 'social_instagram', 'social_snapchat',
                   'social_whatsapp', 'social_facebook', 'social_tiktok', 'social_googlemaps'];
     const result = {};
     keys.forEach(k => {
@@ -202,8 +202,13 @@ app.get('/api/categories', (req, res) => {
     res.json(cats);
 });
 
+app.delete('/api/admin/reviews', auth, (req, res) => {
+    run('DELETE FROM reviews');
+    res.json({ message: 'تم مسح جميع التقييمات' });
+});
+
 app.post('/api/admin/settings', auth, (req, res) => {
-    const allowed = ['name_ar', 'name_en', 'social_instagram', 'social_snapchat',
+    const allowed = ['name_ar', 'name_en', 'subtitle', 'social_instagram', 'social_snapchat',
                      'social_whatsapp', 'social_facebook', 'social_tiktok', 'social_googlemaps'];
     Object.entries(req.body).forEach(([k, v]) => {
         if (allowed.includes(k)) run('INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)', [k, v]);

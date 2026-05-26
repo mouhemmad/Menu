@@ -877,7 +877,12 @@
 
     <!-- RATINGS STATS -->
     <div class="section-card">
-        <h3><i class="fas fa-star"></i>إحصائيات التقييمات</h3>
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
+            <h3 style="margin-bottom:0;"><i class="fas fa-star"></i>إحصائيات التقييمات</h3>
+            <button onclick="clearAllReviews()" style="background:#fce8e6;color:#d93025;border:none;padding:7px 14px;border-radius:10px;font-size:0.78rem;font-weight:600;font-family:inherit;cursor:pointer;display:flex;align-items:center;gap:6px;transition:background 0.2s;" onmouseover="this.style.background='#f5c6c4'" onmouseout="this.style.background='#fce8e6'">
+                <i class="fas fa-trash"></i> مسح التقييمات
+            </button>
+        </div>
 
         <div id="ratingsContent">
             <div class="loading-msg"><i class="fas fa-spinner fa-spin"></i> جاري التحميل...</div>
@@ -897,6 +902,11 @@
                 <label><i class="fas fa-font"></i>Restaurant Name (English)</label>
                 <input type="text" id="sNameEn" placeholder="Our Restaurant" dir="ltr">
             </div>
+        </div>
+
+        <div class="settings-row" style="margin-bottom:12px;">
+            <label><i class="fas fa-text-slash" style="color:#E8813A;"></i>النص الصغير تحت الاسم (Subtitle)</label>
+            <input type="text" id="sSubtitle" placeholder="RESTAURANT &amp; COFFEE" dir="ltr" style="padding:10px 12px;border:1.5px solid #e0e0e0;border-radius:10px;font-size:0.88rem;font-family:inherit;outline:none;width:100%;text-align:left;transition:border-color 0.2s;">
         </div>
 
         <div class="settings-grid">
@@ -1389,6 +1399,7 @@
             const s = await res.json();
             document.getElementById('sNameAr').value       = s.name_ar        || '';
             document.getElementById('sNameEn').value       = s.name_en        || '';
+            document.getElementById('sSubtitle').value     = s.subtitle        || '';
             document.getElementById('sSocInstagram').value = s.social_instagram || '';
             document.getElementById('sSocSnapchat').value  = s.social_snapchat  || '';
             document.getElementById('sSocWhatsapp').value  = s.social_whatsapp  || '';
@@ -1409,6 +1420,7 @@
                 body: JSON.stringify({
                     name_ar:           document.getElementById('sNameAr').value.trim(),
                     name_en:           document.getElementById('sNameEn').value.trim(),
+                    subtitle:          document.getElementById('sSubtitle').value.trim(),
                     social_instagram:  document.getElementById('sSocInstagram').value.trim(),
                     social_snapchat:   document.getElementById('sSocSnapchat').value.trim(),
                     social_whatsapp:   document.getElementById('sSocWhatsapp').value.trim(),
@@ -1425,6 +1437,16 @@
         } finally {
             btn.disabled = false;
             btn.innerHTML = '<i class="fas fa-floppy-disk"></i> حفظ الاعدادات';
+        }
+    }
+
+    async function clearAllReviews() {
+        if (!confirm('هل أنت متأكد من مسح جميع التقييمات؟ لا يمكن التراجع عن هذا الإجراء.')) return;
+        try {
+            await api('/api/admin/reviews', { method: 'DELETE' });
+            loadRatingsStats();
+        } catch (e) {
+            alert('خطأ في مسح التقييمات');
         }
     }
 
