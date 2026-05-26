@@ -675,6 +675,175 @@
             margin-top: 4px;
             display: none;
         }
+
+        /* RATINGS STATS */
+        .rating-overview {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+
+        .rating-avg-card {
+            background: #fafafa;
+            border-radius: 14px;
+            padding: 14px;
+            text-align: center;
+            border: 1.5px solid #f0f0f0;
+        }
+
+        .rating-avg-card .icon-circle {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 8px;
+            font-size: 1rem;
+        }
+        .ic-food { background: #fff0e0; color: #E8813A; }
+        .ic-staff { background: #e8f5e9; color: #2e7d32; }
+        .ic-service { background: #e3f2fd; color: #1565c0; }
+        .ic-clean { background: #f3e5f5; color: #7b1fa2; }
+
+        .rating-avg-card .avg-val {
+            font-size: 1.6rem;
+            font-weight: 800;
+            color: #1a1a1a;
+            line-height: 1;
+        }
+
+        .rating-avg-card .avg-stars {
+            color: #E8813A;
+            font-size: 0.7rem;
+            margin: 4px 0 2px;
+            letter-spacing: 1px;
+        }
+
+        .rating-avg-card .avg-lbl {
+            font-size: 0.72rem;
+            color: #888;
+        }
+
+        .overall-banner {
+            background: linear-gradient(135deg, #1a5252, #2e7d32);
+            border-radius: 16px;
+            padding: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 16px;
+            color: #fff;
+        }
+
+        .overall-banner .left { }
+        .overall-banner .left small { font-size: 0.78rem; opacity: 0.75; }
+        .overall-banner .left .big { font-size: 2.2rem; font-weight: 800; line-height: 1.1; }
+        .overall-banner .left .stars { font-size: 0.9rem; letter-spacing: 2px; color: #ffd54f; }
+        .overall-banner .right { text-align: center; }
+        .overall-banner .right .total-num { font-size: 2rem; font-weight: 800; }
+        .overall-banner .right small { font-size: 0.75rem; opacity: 0.75; display: block; }
+
+        .dist-title {
+            font-size: 0.82rem;
+            font-weight: 700;
+            color: #555;
+            margin-bottom: 10px;
+        }
+
+        .dist-bar-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 7px;
+        }
+
+        .dist-bar-row .star-lbl {
+            font-size: 0.75rem;
+            color: #888;
+            width: 24px;
+            text-align: left;
+            flex-shrink: 0;
+        }
+
+        .dist-bar-wrap {
+            flex: 1;
+            height: 10px;
+            background: #f0f0f0;
+            border-radius: 5px;
+            overflow: hidden;
+        }
+
+        .dist-bar-fill {
+            height: 100%;
+            border-radius: 5px;
+            background: #E8813A;
+            transition: width 0.6s ease;
+        }
+
+        .dist-bar-row .dist-count {
+            font-size: 0.72rem;
+            color: #aaa;
+            width: 24px;
+            text-align: right;
+            flex-shrink: 0;
+        }
+
+        .recent-reviews-list {
+            margin-top: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .review-card {
+            background: #fafafa;
+            border-radius: 12px;
+            padding: 12px 14px;
+            border: 1.5px solid #f0f0f0;
+        }
+
+        .review-card .review-stars-row {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 6px;
+        }
+
+        .review-chip {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 0.72rem;
+            color: #666;
+            background: #fff;
+            border: 1px solid #eee;
+            border-radius: 6px;
+            padding: 3px 7px;
+        }
+
+        .review-chip .chip-star { color: #E8813A; }
+
+        .review-card .review-comment {
+            font-size: 0.82rem;
+            color: #555;
+            font-style: italic;
+        }
+
+        .review-card .review-date {
+            font-size: 0.7rem;
+            color: #bbb;
+            margin-top: 6px;
+        }
+
+        .no-reviews-msg {
+            text-align: center;
+            padding: 30px 20px;
+            color: #bbb;
+            font-size: 0.88rem;
+        }
+        .no-reviews-msg i { display: block; font-size: 2rem; margin-bottom: 8px; color: #ddd; }
     </style>
 </head>
 <body>
@@ -703,6 +872,15 @@
             <div class="stat-icon"><i class="fas fa-video"></i></div>
             <div class="stat-val" id="videoStatus">-</div>
             <div class="stat-label">فيديو الواجهة</div>
+        </div>
+    </div>
+
+    <!-- RATINGS STATS -->
+    <div class="section-card">
+        <h3><i class="fas fa-star"></i>إحصائيات التقييمات</h3>
+
+        <div id="ratingsContent">
+            <div class="loading-msg"><i class="fas fa-spinner fa-spin"></i> جاري التحميل...</div>
         </div>
     </div>
 
@@ -1250,11 +1428,107 @@
         }
     }
 
+    async function loadRatingsStats() {
+        const container = document.getElementById('ratingsContent');
+        try {
+            const res = await api('/api/admin/reviews/stats');
+            const { totals, dist, recent } = res;
+
+            if (!totals || totals.total === 0) {
+                container.innerHTML = `<div class="no-reviews-msg"><i class="fas fa-star"></i>لا توجد تقييمات بعد</div>`;
+                return;
+            }
+
+            function starsHtml(val) {
+                const n = Math.round(val || 0);
+                return [1,2,3,4,5].map(i => i <= n ? '★' : '☆').join('');
+            }
+
+            const distMap = {};
+            (dist || []).forEach(d => { distMap[d.stars] = d.count; });
+            const totalVotes = Object.values(distMap).reduce((a,b) => a + Number(b), 0);
+
+            const distBars = [5,4,3,2,1].map(s => {
+                const count = distMap[s] || 0;
+                const pct = totalVotes > 0 ? Math.round((count / totalVotes) * 100) : 0;
+                return `<div class="dist-bar-row">
+                    <span class="star-lbl">${s}★</span>
+                    <div class="dist-bar-wrap"><div class="dist-bar-fill" style="width:${pct}%"></div></div>
+                    <span class="dist-count">${count}</span>
+                </div>`;
+            }).join('');
+
+            const recentHtml = (recent || []).length === 0
+                ? `<div class="no-reviews-msg"><i class="fas fa-comment"></i>لا توجد تعليقات</div>`
+                : recent.map(r => `
+                    <div class="review-card">
+                        <div class="review-stars-row">
+                            <span class="review-chip"><i class="fas fa-utensils chip-star"></i>${r.food_stars}★ طعام</span>
+                            <span class="review-chip"><i class="fas fa-user-tie chip-star"></i>${r.staff_stars}★ موظفين</span>
+                            <span class="review-chip"><i class="fas fa-bell-concierge chip-star"></i>${r.service_stars}★ خدمة</span>
+                            <span class="review-chip"><i class="fas fa-spray-can-sparkles chip-star"></i>${r.clean_stars}★ نظافة</span>
+                        </div>
+                        ${r.comment ? `<div class="review-comment">"${escHtml(r.comment)}"</div>` : ''}
+                        <div class="review-date">${r.created_at ? r.created_at.replace('T',' ').slice(0,16) : ''}</div>
+                    </div>`).join('');
+
+            container.innerHTML = `
+                <div class="overall-banner">
+                    <div class="left">
+                        <small>المتوسط العام</small>
+                        <div class="big">${totals.avg_overall || '—'} / 5</div>
+                        <div class="stars">${starsHtml(totals.avg_overall)}</div>
+                    </div>
+                    <div class="right">
+                        <div class="total-num">${totals.total}</div>
+                        <small>إجمالي التقييمات</small>
+                    </div>
+                </div>
+
+                <div class="rating-overview">
+                    <div class="rating-avg-card">
+                        <div class="icon-circle ic-food"><i class="fas fa-utensils"></i></div>
+                        <div class="avg-val">${totals.avg_food || '—'}</div>
+                        <div class="avg-stars">${starsHtml(totals.avg_food)}</div>
+                        <div class="avg-lbl">جودة الطعام</div>
+                    </div>
+                    <div class="rating-avg-card">
+                        <div class="icon-circle ic-staff"><i class="fas fa-user-tie"></i></div>
+                        <div class="avg-val">${totals.avg_staff || '—'}</div>
+                        <div class="avg-stars">${starsHtml(totals.avg_staff)}</div>
+                        <div class="avg-lbl">الموظفين</div>
+                    </div>
+                    <div class="rating-avg-card">
+                        <div class="icon-circle ic-service"><i class="fas fa-bell-concierge"></i></div>
+                        <div class="avg-val">${totals.avg_service || '—'}</div>
+                        <div class="avg-stars">${starsHtml(totals.avg_service)}</div>
+                        <div class="avg-lbl">سرعة الخدمة</div>
+                    </div>
+                    <div class="rating-avg-card">
+                        <div class="icon-circle ic-clean"><i class="fas fa-spray-can-sparkles"></i></div>
+                        <div class="avg-val">${totals.avg_clean || '—'}</div>
+                        <div class="avg-stars">${starsHtml(totals.avg_clean)}</div>
+                        <div class="avg-lbl">النظافة والأجواء</div>
+                    </div>
+                </div>
+
+                <div class="dist-title">توزيع التقييمات</div>
+                ${distBars}
+
+                <div style="margin-top:16px;font-size:0.82rem;font-weight:700;color:#555;">آخر التقييمات</div>
+                <div class="recent-reviews-list">${recentHtml}</div>
+            `;
+        } catch(e) {
+            container.innerHTML = `<div class="no-reviews-msg"><i class="fas fa-triangle-exclamation"></i>خطأ في تحميل الإحصائيات</div>`;
+        }
+    }
+
     loadStats();
     loadItems();
     checkVideo();
     loadCategoryIcons();
     loadSettings();
+    loadRatingsStats();
 </script>
 </body>
 </html>

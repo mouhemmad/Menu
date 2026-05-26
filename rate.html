@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>قيّم تجربتك</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        @font-face { font-family:'Graphik'; src:url('/fonts/GraphikArabic-Bold.woff2') format('woff2'); font-weight:700; }
+        @font-face { font-family:'Graphik'; src:url('/fonts/GraphikArabic-SemiBold.woff2') format('woff2'); font-weight:600; }
+        @font-face { font-family:'Graphik'; src:url('/fonts/GraphikArabic-Medium.woff2') format('woff2'); font-weight:500; }
+        @font-face { font-family:'Graphik'; src:url('/fonts/GraphikArabic-Light.woff2') format('woff2'); font-weight:300; }
+
+        * { margin:0; padding:0; box-sizing:border-box; }
+
+        body {
+            font-family: 'Graphik','Segoe UI',Tahoma,Arial,sans-serif;
+            background: linear-gradient(135deg, #1a5252 0%, #0d3333 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 24px 16px 40px;
+            color: #1a1a1a;
+        }
+
+        .back-btn {
+            align-self: flex-start;
+            background: rgba(255,255,255,0.15);
+            color: #fff;
+            border: none;
+            padding: 10px 16px;
+            border-radius: 12px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            font-family: inherit;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 28px;
+            transition: background 0.2s;
+        }
+        .back-btn:hover { background: rgba(255,255,255,0.25); }
+
+        .card {
+            background: #fff;
+            border-radius: 24px;
+            padding: 30px 24px;
+            width: 100%;
+            max-width: 440px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.25);
+        }
+
+        .card-header {
+            text-align: center;
+            margin-bottom: 28px;
+        }
+
+        .emoji-icon {
+            font-size: 2.8rem;
+            margin-bottom: 10px;
+        }
+
+        .card-header h2 {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: #1a1a1a;
+            margin-bottom: 6px;
+        }
+
+        .card-header p {
+            font-size: 0.85rem;
+            color: #888;
+        }
+
+        .rating-group {
+            background: #fafafa;
+            border-radius: 16px;
+            padding: 18px;
+            margin-bottom: 14px;
+            border: 2px solid transparent;
+            transition: border-color 0.2s, background 0.2s;
+        }
+        .rating-group.active { border-color: #E8813A; background: #fff6f0; }
+
+        .rating-group-label {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .rating-group-label .icon-wrap {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            flex-shrink: 0;
+        }
+
+        .icon-food { background: #fff0e0; color: #E8813A; }
+        .icon-staff { background: #e8f5e9; color: #2e7d32; }
+        .icon-service { background: #e3f2fd; color: #1565c0; }
+        .icon-clean { background: #f3e5f5; color: #7b1fa2; }
+
+        .rating-group-label span {
+            font-weight: 600;
+            font-size: 0.95rem;
+            color: #333;
+        }
+
+        .stars-row {
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+        }
+
+        .star-btn {
+            background: none;
+            border: none;
+            font-size: 2rem;
+            cursor: pointer;
+            color: #e0e0e0;
+            transition: color 0.15s, transform 0.1s;
+            padding: 2px;
+            line-height: 1;
+        }
+        .star-btn.lit { color: #E8813A; }
+        .star-btn:active { transform: scale(1.3); }
+
+        .comment-label {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #555;
+            margin-bottom: 8px;
+            display: block;
+        }
+
+        .comment-box {
+            width: 100%;
+            padding: 12px 14px;
+            border: 2px solid #e8e8e8;
+            border-radius: 12px;
+            font-family: inherit;
+            font-size: 0.9rem;
+            resize: none;
+            color: #333;
+            transition: border-color 0.2s;
+            background: #fafafa;
+        }
+        .comment-box:focus { outline: none; border-color: #E8813A; background: #fff; }
+
+        .submit-btn {
+            width: 100%;
+            padding: 16px;
+            background: #E8813A;
+            color: #fff;
+            border: none;
+            border-radius: 16px;
+            font-size: 1rem;
+            font-weight: 700;
+            font-family: inherit;
+            cursor: pointer;
+            margin-top: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: background 0.2s, transform 0.1s;
+        }
+        .submit-btn:hover { background: #cf6d2a; }
+        .submit-btn:active { transform: scale(0.98); }
+        .submit-btn:disabled { background: #ccc; cursor: not-allowed; }
+
+        .error-msg {
+            color: #c62828;
+            font-size: 0.82rem;
+            text-align: center;
+            margin-top: 10px;
+            display: none;
+        }
+
+        .success-screen {
+            display: none;
+            text-align: center;
+            padding: 20px 0;
+        }
+
+        .success-screen .big-check {
+            font-size: 4rem;
+            margin-bottom: 16px;
+            animation: pop 0.4s ease;
+        }
+
+        @keyframes pop {
+            0% { transform: scale(0); }
+            70% { transform: scale(1.15); }
+            100% { transform: scale(1); }
+        }
+
+        .success-screen h3 {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #1a5252;
+            margin-bottom: 8px;
+        }
+
+        .success-screen p {
+            color: #888;
+            font-size: 0.9rem;
+            margin-bottom: 24px;
+        }
+
+        .back-menu-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: #1a5252;
+            color: #fff;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 14px;
+            font-family: inherit;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            transition: background 0.2s;
+        }
+        .back-menu-btn:hover { background: #0d3333; }
+
+        .divider {
+            border: none;
+            border-top: 1px solid #eee;
+            margin: 20px 0;
+        }
+    </style>
+</head>
+<body>
+
+<button class="back-btn" onclick="history.back()">
+    <i class="fas fa-arrow-right"></i>
+    رجوع
+</button>
+
+<div class="card">
+    <div id="formView">
+        <div class="card-header">
+            <div class="emoji-icon">⭐</div>
+            <h2>قيّم تجربتك معنا</h2>
+            <p>رأيك يهمنا ويساعدنا على التطوير</p>
+        </div>
+
+        <div class="rating-group" id="grp-food">
+            <div class="rating-group-label">
+                <div class="icon-wrap icon-food"><i class="fas fa-utensils"></i></div>
+                <span>جودة الطعام</span>
+            </div>
+            <div class="stars-row" id="stars-food"></div>
+        </div>
+
+        <div class="rating-group" id="grp-staff">
+            <div class="rating-group-label">
+                <div class="icon-wrap icon-staff"><i class="fas fa-user-tie"></i></div>
+                <span>الموظفين</span>
+            </div>
+            <div class="stars-row" id="stars-staff"></div>
+        </div>
+
+        <div class="rating-group" id="grp-service">
+            <div class="rating-group-label">
+                <div class="icon-wrap icon-service"><i class="fas fa-bell-concierge"></i></div>
+                <span>سرعة الخدمة</span>
+            </div>
+            <div class="stars-row" id="stars-service"></div>
+        </div>
+
+        <div class="rating-group" id="grp-clean">
+            <div class="rating-group-label">
+                <div class="icon-wrap icon-clean"><i class="fas fa-spray-can-sparkles"></i></div>
+                <span>النظافة والأجواء</span>
+            </div>
+            <div class="stars-row" id="stars-clean"></div>
+        </div>
+
+        <hr class="divider">
+
+        <label class="comment-label"><i class="fas fa-comment-dots" style="color:#E8813A;margin-left:6px;"></i>ملاحظاتك (اختياري)</label>
+        <textarea class="comment-box" id="commentBox" rows="3" placeholder="اكتب ملاحظاتك هنا..."></textarea>
+
+        <button class="submit-btn" id="submitBtn" onclick="submitReview()">
+            <i class="fas fa-paper-plane"></i>
+            إرسال التقييم
+        </button>
+        <div class="error-msg" id="errorMsg">يرجى تقييم جميع الخيارات قبل الإرسال</div>
+    </div>
+
+    <div class="success-screen" id="successView">
+        <div class="big-check">🎉</div>
+        <h3>شكراً لك!</h3>
+        <p>تقييمك وصلنا وسيساعدنا على تقديم خدمة أفضل</p>
+        <a href="/menu" class="back-menu-btn">
+            <i class="fas fa-arrow-right"></i>
+            العودة للقائمة
+        </a>
+    </div>
+</div>
+
+<script>
+    const groups = ['food', 'staff', 'service', 'clean'];
+    const ratings = { food: 0, staff: 0, service: 0, clean: 0 };
+
+    function buildStars(group) {
+        const container = document.getElementById(`stars-${group}`);
+        container.innerHTML = [1,2,3,4,5].map(n =>
+            `<button class="star-btn" data-val="${n}" onmouseenter="hoverStars('${group}',${n})" onmouseleave="resetStars('${group}')" onclick="selectStar('${group}',${n})">★</button>`
+        ).join('');
+    }
+
+    function hoverStars(group, n) {
+        document.querySelectorAll(`#stars-${group} .star-btn`).forEach((btn, i) => {
+            btn.style.color = i < n ? '#E8813A' : '#e0e0e0';
+        });
+    }
+
+    function resetStars(group) {
+        const val = ratings[group];
+        document.querySelectorAll(`#stars-${group} .star-btn`).forEach((btn, i) => {
+            btn.style.color = i < val ? '#E8813A' : '#e0e0e0';
+            btn.classList.toggle('lit', i < val);
+        });
+    }
+
+    function selectStar(group, n) {
+        ratings[group] = n;
+        resetStars(group);
+        const grp = document.getElementById(`grp-${group}`);
+        grp.classList.add('active');
+    }
+
+    async function submitReview() {
+        const errorMsg = document.getElementById('errorMsg');
+        errorMsg.style.display = 'none';
+
+        const allRated = groups.every(g => ratings[g] > 0);
+        if (!allRated) {
+            errorMsg.style.display = 'block';
+            groups.forEach(g => {
+                if (!ratings[g]) document.getElementById(`grp-${g}`).style.animation = 'shake 0.3s ease';
+            });
+            return;
+        }
+
+        const btn = document.getElementById('submitBtn');
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> جاري الإرسال...';
+
+        try {
+            const res = await fetch('/api/reviews', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    food_stars: ratings.food,
+                    staff_stars: ratings.staff,
+                    service_stars: ratings.service,
+                    clean_stars: ratings.clean,
+                    comment: document.getElementById('commentBox').value.trim()
+                })
+            });
+            if (!res.ok) throw new Error();
+            document.getElementById('formView').style.display = 'none';
+            document.getElementById('successView').style.display = 'block';
+        } catch (e) {
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fas fa-paper-plane"></i> إرسال التقييم';
+            errorMsg.textContent = 'حدث خطأ، حاول مجدداً';
+            errorMsg.style.display = 'block';
+        }
+    }
+
+    groups.forEach(buildStars);
+</script>
+</body>
+</html>

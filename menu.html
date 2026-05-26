@@ -369,29 +369,32 @@
 
         .search-input:focus { border-color: #E8813A; }
 
-        /* RATINGS */
-        .rating-section { margin-top: 16px; padding-top: 14px; border-top: 1px solid #ece6de; }
-        .rating-avg-row {
-            display: flex; align-items: center; gap: 8px;
-            font-size: 0.85rem; color: #888; margin-bottom: 10px;
+        /* FLOATING RATE BUTTON */
+        .float-rate-btn {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #E8813A;
+            color: #fff;
+            border: none;
+            padding: 14px 28px;
+            border-radius: 50px;
+            font-family: inherit;
+            font-size: 0.9rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 6px 24px rgba(232,129,58,0.45);
+            z-index: 100;
+            transition: background 0.2s, transform 0.15s, box-shadow 0.2s;
+            text-decoration: none;
+            white-space: nowrap;
         }
-        .rating-avg-row .avg-num { font-size: 1.1rem; font-weight: 700; color: #E8813A; }
-        .rating-avg-row .avg-stars { color: #E8813A; font-size: 0.9rem; }
-        .rating-avg-row .avg-count { color: #aaa; font-size: 0.78rem; }
-        .rate-label { font-size: 0.8rem; color: #aaa; margin-bottom: 8px; }
-        .stars-input { display: flex; gap: 6px; }
-        .stars-input button {
-            background: none; border: none; cursor: pointer;
-            font-size: 1.5rem; color: #ddd; padding: 0;
-            transition: color 0.15s, transform 0.1s;
-        }
-        .stars-input button.lit { color: #E8813A; }
-        .stars-input button:active { transform: scale(1.2); }
-        .rating-thanks { font-size: 0.82rem; color: #2e7d32; margin-top: 8px; min-height: 18px; }
-
-        /* CARD RATING BADGE */
-        .card-rating { display: flex; align-items: center; gap: 3px; font-size: 0.75rem; color: #E8813A; margin-top: 2px; }
-        .card-rating i { font-size: 0.7rem; }
+        .float-rate-btn:hover { background: #cf6d2a; box-shadow: 0 8px 30px rgba(232,129,58,0.55); transform: translateX(-50%) translateY(-2px); }
+        .float-rate-btn:active { transform: translateX(-50%) scale(0.97); }
     </style>
 </head>
 <body>
@@ -419,6 +422,11 @@
 
 <div class="items-grid" id="itemsGrid"></div>
 
+<a href="/rate" class="float-rate-btn">
+    <i class="fas fa-star"></i>
+    قيّم تجربتك
+</a>
+
 <div class="modal-overlay" id="modalOverlay" onclick="closeModal(event)">
     <div class="modal-sheet">
         <div class="modal-img-wrap" id="modalImgWrap">
@@ -430,12 +438,6 @@
             <div class="modal-name" id="modalName"></div>
             <div class="modal-price" id="modalPrice"></div>
             <div class="modal-desc" id="modalDesc"></div>
-            <div class="rating-section" id="ratingSection">
-                <div class="rating-avg-row" id="ratingAvgRow"></div>
-                <div class="rate-label">قيّم هذا الصنف</div>
-                <div class="stars-input" id="starsInput"></div>
-                <div class="rating-thanks" id="ratingThanks"></div>
-            </div>
         </div>
         <div class="modal-footer">
             <button class="add-btn" id="modalAddBtn">اضف الى طلبي</button>
@@ -535,9 +537,6 @@
 
         grid.innerHTML = filtered.map(item => {
             const name = displayName(item);
-            const ratingBadge = item.avg_rating > 0
-                ? `<div class="card-rating"><i class="fas fa-star"></i>${item.avg_rating}</div>`
-                : '';
             return `
             <div class="item-card" onclick="openModal(${item.id})">
                 <div class="card-img-wrap">
@@ -548,7 +547,6 @@
                 </div>
                 <div class="card-info">
                     <div class="card-name">${escHtml(name)}</div>
-                    ${ratingBadge}
                     <div class="card-price">${Number(item.price).toLocaleString()} IQD</div>
                 </div>
             </div>`;
@@ -574,71 +572,8 @@
         document.getElementById('modalAddBtn').textContent =
             currentLang === 'en' ? `Add to my order (IQD ${Number(item.price).toLocaleString()})` : `اضف الى طلبي (IQD ${Number(item.price).toLocaleString()})`;
 
-        buildRatingSection(item);
-
         document.getElementById('modalOverlay').classList.add('open');
         document.body.style.overflow = 'hidden';
-    }
-
-    function buildRatingSection(item) {
-        const avgRow = document.getElementById('ratingAvgRow');
-        const starsInput = document.getElementById('starsInput');
-        const thanks = document.getElementById('ratingThanks');
-        const label = document.querySelector('.rate-label');
-
-        thanks.textContent = '';
-
-        if (item.avg_rating > 0) {
-            const stars = Math.round(item.avg_rating);
-            let starHtml = '';
-            for (let i = 1; i <= 5; i++) starHtml += `<i class="fas fa-star" style="color:${i <= stars ? '#E8813A' : '#ddd'};font-size:0.85rem;"></i>`;
-            avgRow.innerHTML = `<span class="avg-num">${item.avg_rating}</span><span class="avg-stars">${starHtml}</span><span class="avg-count">(${item.rating_count})</span>`;
-        } else {
-            avgRow.innerHTML = '';
-        }
-
-        label.textContent = currentLang === 'en' ? 'Rate this item:' : 'قيّم هذا الصنف:';
-
-        starsInput.innerHTML = [1,2,3,4,5].map(n =>
-            `<button type="button" onclick="hoverStars(${n})" onmouseenter="hoverStars(${n})" onmouseleave="resetStars()" onclick="submitRating(${n})">${'★'}</button>`
-        ).join('');
-
-        starsInput.innerHTML = [1,2,3,4,5].map(n =>
-            `<button type="button" onmouseenter="hoverStars(${n})" onmouseleave="resetStars()" onclick="submitRating(${item.id},${n})">★</button>`
-        ).join('');
-    }
-
-    function hoverStars(n) {
-        document.querySelectorAll('#starsInput button').forEach((btn, i) => {
-            btn.style.color = i < n ? '#E8813A' : '#ddd';
-        });
-    }
-
-    function resetStars() {
-        document.querySelectorAll('#starsInput button').forEach(btn => { btn.style.color = '#ddd'; });
-    }
-
-    async function submitRating(itemId, stars) {
-        const thanks = document.getElementById('ratingThanks');
-        thanks.textContent = '';
-        try {
-            const res = await fetch(`/api/menu/${itemId}/rate`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ stars })
-            });
-            const data = await res.json();
-            hoverStars(stars);
-            document.querySelectorAll('#starsInput button').forEach(btn => { btn.disabled = true; btn.style.cursor = 'default'; });
-            thanks.textContent = currentLang === 'en' ? 'Thank you for rating!' : 'شكراً على تقييمك!';
-            const idx = allItems.findIndex(i => i.id === itemId);
-            if (idx !== -1) { allItems[idx].avg_rating = data.average; allItems[idx].rating_count = data.count; }
-            const starsHtml = [1,2,3,4,5].map(i => `<i class="fas fa-star" style="color:${i<=Math.round(data.average)?'#E8813A':'#ddd'};font-size:0.85rem;"></i>`).join('');
-            document.getElementById('ratingAvgRow').innerHTML = `<span class="avg-num">${data.average}</span><span class="avg-stars">${starsHtml}</span><span class="avg-count">(${data.count})</span>`;
-        } catch (e) {
-            thanks.style.color = '#c62828';
-            thanks.textContent = currentLang === 'en' ? 'Could not submit rating.' : 'تعذر إرسال التقييم.';
-        }
     }
 
     function closeModal(e) { if (e.target === document.getElementById('modalOverlay')) closeModalDirect(); }

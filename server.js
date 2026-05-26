@@ -100,18 +100,15 @@ const auth = (req, res, next) => {
 
 app.get('/', (req, res) => res.sendFile(path.join(__dirname, 'index.html')));
 app.get('/menu', (req, res) => res.sendFile(path.join(__dirname, 'menu.html')));
+app.get('/rate', (req, res) => res.sendFile(path.join(__dirname, 'rate.html')));
 app.get('/admin', (req, res) => res.sendFile(path.join(__dirname, 'admin-login.html')));
 app.get('/admin/dashboard', (req, res) => res.sendFile(path.join(__dirname, 'dashboard.html')));
 
 app.get('/api/menu', (req, res) => {
     const items = queryAll(`
-        SELECT m.id, m.name, m.name_en, m.description, m.price, m.category, m.image_url,
-               ROUND(COALESCE(AVG(r.stars), 0), 1) as avg_rating,
-               COUNT(r.id) as rating_count
-        FROM menu_items m
-        LEFT JOIN ratings r ON r.item_id = m.id
-        GROUP BY m.id
-        ORDER BY m.category, m.name
+        SELECT id, name, name_en, description, price, category, image_url
+        FROM menu_items
+        ORDER BY category, name
     `);
     res.json(items);
 });
@@ -214,13 +211,43 @@ app.post('/api/admin/settings', auth, (req, res) => {
     res.json({ message: 'تم الحفظ' });
 });
 
-app.post('/api/menu/:id/rate', (req, res) => {
-    const id = parseInt(req.params.id);
-    const stars = parseInt(req.body.stars);
-    if (!stars || stars < 1 || stars > 5) return res.status(400).json({ error: 'التقييم يجب أن يكون من 1 إلى 5' });
-    run('INSERT INTO ratings (item_id, stars) VALUES (?, ?)', [id, stars]);
-    const row = queryOne('SELECT ROUND(AVG(stars),1) as avg, COUNT(*) as count FROM ratings WHERE item_id = ?', [id]);
-    res.json({ average: row.avg || 0, count: row.count || 0 });
+app.post('/api/reviews', (req, res) => {
+    const { food_stars, staff_stars, service_stars, clean_stars, comment } = req.body;
+    if (!food_stars || !staff_stars || !service_stars || !clean_stars) {
+        return res.status(400).json({ error: 'جميع التقييمات مطلوبة' });
+    }
+    const validStar = v => Number.isInteger(parseInt(v)) && parseInt(v) >= 1 && parseInt(v) <= 5;
+    if (!validStar(food_stars) || !validStar(staff_stars) || !validStar(service_stars) || !validStar(clean_stars)) {
+        return res.status(400).json({ error: 'التقييم يجب أن يكون من 1 إلى 5' });
+    }
+    run('INSERT INTO reviews (food_stars, staff_stars, service_stars, clean_stars, comment) VALUES (?, ?, ?, ?, ?)',
+        [parseInt(food_stars), parseInt(staff_stars), parseInt(service_stars), parseInt(clean_stars), comment || '']);
+    res.json({ message: 'تم إرسال التقييم بنجاح' });
+});
+
+app.get('/api/admin/reviews/stats', auth, (req, res) => {
+    const totals = queryOne(`
+        SELECT COUNT(*) as total,
+               ROUND(AVG(food_stars),1) as avg_food,
+               ROUND(AVG(staff_stars),1) as avg_staff,
+               ROUND(AVG(service_stars),1) as avg_service,
+               ROUND(AVG(clean_stars),1) as avg_clean,
+               ROUND(AVG((food_stars+staff_stars+service_stars+clean_stars)/4.0),1) as avg_overall
+        FROM reviews
+    `);
+    const dist = queryAll(`
+        SELECT stars, COUNT(*) as count FROM (
+            SELECT food_stars as stars FROM reviews UNION ALL
+            SELECT staff_stars FROM reviews UNION ALL
+            SELECT service_stars FROM reviews UNION ALL
+            SELECT clean_stars FROM reviews
+        ) GROUP BY stars ORDER BY stars DESC
+    `);
+    const recent = queryAll(`
+        SELECT food_stars, staff_stars, service_stars, clean_stars, comment, created_at
+        FROM reviews ORDER BY id DESC LIMIT 10
+    `);
+    res.json({ totals, dist, recent });
 });
 
 app.post('/api/admin/category-icon', auth, (req, res) => {
@@ -267,6 +294,15 @@ initSqlJs().then(SQL => {
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             item_id INTEGER NOT NULL,
             stars INTEGER NOT NULL,
+            created_at TEXT DEFAULT (datetime('now'))
+        );
+        CREATE TABLE IF NOT EXISTS reviews (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            food_stars INTEGER NOT NULL,
+            staff_stars INTEGER NOT NULL,
+            service_stars INTEGER NOT NULL,
+            clean_stars INTEGER NOT NULL,
+            comment TEXT DEFAULT '',
             created_at TEXT DEFAULT (datetime('now'))
         );
     `);
