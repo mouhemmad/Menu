@@ -546,7 +546,7 @@
 <!-- RATE BUTTON -->
 <a href="/rate" class="float-rate-btn">
     <i class="fas fa-star"></i>
-    قيّم تجربتك
+    <span id="rateBtnTxt">قيّم تجربتك</span>
 </a>
 
 <!-- CART FAB -->
@@ -629,6 +629,7 @@
         const name = (currentLang === 'en' && siteSettings.name_en) ? siteSettings.name_en : (siteSettings.name_ar || 'مطعمنا');
         document.getElementById('headerTitle').textContent = name;
         document.title = name;
+        document.getElementById('rateBtnTxt').textContent = isAr ? 'قيّم تجربتك' : 'Rate Us';
     }
 
     function toggleLang() {
