@@ -32,6 +32,7 @@ app.disable('x-powered-by');
 app.use(helmet({
     contentSecurityPolicy: false,
     crossOriginEmbedderPolicy: false,
+    crossOriginResourcePolicy: { policy: 'cross-origin' },
 }));
 
 /* ── GZIP COMPRESSION ── */
@@ -120,6 +121,8 @@ function getPublicSettings() {
     if (settingsCache && Date.now() - settingsCacheTime < 30000) return settingsCache;
     const keys = ['name_ar','name_en','subtitle','social_instagram','social_snapchat',
                   'social_whatsapp','social_facebook','social_tiktok','social_googlemaps',
+                  'social_instagram_icon','social_snapchat_icon','social_whatsapp_icon',
+                  'social_facebook_icon','social_tiktok_icon','social_googlemaps_icon',
                   'primary_color','accent_color','bg_color'];
     const result = {};
     keys.forEach(k => {
@@ -305,6 +308,8 @@ app.delete('/api/admin/menu/:id', auth, (req, res) => {
 app.post('/api/admin/settings', auth, (req, res) => {
     const allowed = ['name_ar','name_en','subtitle','social_instagram','social_snapchat',
                      'social_whatsapp','social_facebook','social_tiktok','social_googlemaps',
+                     'social_instagram_icon','social_snapchat_icon','social_whatsapp_icon',
+                     'social_facebook_icon','social_tiktok_icon','social_googlemaps_icon',
                      'primary_color','accent_color','bg_color'];
     Object.entries(req.body).forEach(([k, v]) => {
         if (!allowed.includes(k)) return;

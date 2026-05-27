@@ -522,6 +522,39 @@
         .no-items-msg { text-align:center; padding:40px 20px; color:#aaa; font-size:0.9rem; }
         .no-items-msg i { font-size:2rem; display:block; margin-bottom:10px; color:#ddd; }
 
+        /* ── SOCIAL ROWS ── */
+        .soc-row {
+            display: grid;
+            grid-template-columns: 44px 1fr 1fr;
+            gap: 8px;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid #f5f5f5;
+        }
+        .soc-row:last-child { border-bottom: none; }
+        .soc-icon-preview {
+            width: 40px; height: 40px;
+            border-radius: 12px;
+            background: var(--primary);
+            color: #fff;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.1rem;
+            flex-shrink: 0;
+            transition: background 0.2s;
+        }
+        .soc-icon-select {
+            border: 1.5px solid #e8e8e8;
+            border-radius: 10px;
+            padding: 8px 10px;
+            font-family: inherit;
+            font-size: 0.82rem;
+            color: #444;
+            background: #fafafa;
+            cursor: pointer;
+        }
+        .soc-icon-select:focus { outline: none; border-color: var(--primary); }
+        #socGrid .settings-row { display: none; }
+
         /* ── COLOR PRESETS ── */
         .clr-preset {
             width: 34px; height: 34px;
@@ -781,31 +814,147 @@
 
         <div class="section-card">
             <h3><i class="fas fa-share-nodes"></i>روابط التواصل الاجتماعي</h3>
-            <div class="settings-grid">
-                <div class="settings-row">
-                    <label><i class="fab fa-instagram"></i>Instagram</label>
-                    <input type="url" id="sSocInstagram" placeholder="https://instagram.com/...">
+            <p style="font-size:0.8rem;color:#999;margin-bottom:16px;">اختر الأيقونة المناسبة لكل رابط ثم أدخل الرابط</p>
+            <div class="settings-grid" id="socGrid">
+
+                <div class="soc-row">
+                    <div class="soc-icon-preview" id="prevInstagram"><i class="fab fa-instagram"></i></div>
+                    <select class="soc-icon-select" id="sSocInstagramIcon" onchange="updateSocPreview('Instagram')">
+                        <option value="fab fa-instagram">Instagram</option>
+                        <option value="fab fa-snapchat">Snapchat</option>
+                        <option value="fab fa-whatsapp">WhatsApp</option>
+                        <option value="fab fa-facebook">Facebook</option>
+                        <option value="fab fa-tiktok">TikTok</option>
+                        <option value="fab fa-x-twitter">X (Twitter)</option>
+                        <option value="fab fa-youtube">YouTube</option>
+                        <option value="fab fa-telegram">Telegram</option>
+                        <option value="fab fa-linkedin">LinkedIn</option>
+                        <option value="fab fa-threads">Threads</option>
+                        <option value="fab fa-pinterest">Pinterest</option>
+                        <option value="fas fa-location-dot">Google Maps</option>
+                        <option value="fas fa-globe">موقع إلكتروني</option>
+                        <option value="fas fa-phone">هاتف</option>
+                        <option value="fas fa-envelope">بريد إلكتروني</option>
+                        <option value="fas fa-link">رابط عام</option>
+                    </select>
+                    <input type="url" id="sSocInstagram" placeholder="الرابط...">
                 </div>
-                <div class="settings-row">
-                    <label><i class="fab fa-snapchat"></i>Snapchat</label>
-                    <input type="url" id="sSocSnapchat" placeholder="https://snapchat.com/...">
+
+                <div class="soc-row">
+                    <div class="soc-icon-preview" id="prevSnapchat"><i class="fab fa-snapchat"></i></div>
+                    <select class="soc-icon-select" id="sSocSnapchatIcon" onchange="updateSocPreview('Snapchat')">
+                        <option value="fab fa-instagram">Instagram</option>
+                        <option value="fab fa-snapchat">Snapchat</option>
+                        <option value="fab fa-whatsapp">WhatsApp</option>
+                        <option value="fab fa-facebook">Facebook</option>
+                        <option value="fab fa-tiktok">TikTok</option>
+                        <option value="fab fa-x-twitter">X (Twitter)</option>
+                        <option value="fab fa-youtube">YouTube</option>
+                        <option value="fab fa-telegram">Telegram</option>
+                        <option value="fab fa-linkedin">LinkedIn</option>
+                        <option value="fab fa-threads">Threads</option>
+                        <option value="fab fa-pinterest">Pinterest</option>
+                        <option value="fas fa-location-dot">Google Maps</option>
+                        <option value="fas fa-globe">موقع إلكتروني</option>
+                        <option value="fas fa-phone">هاتف</option>
+                        <option value="fas fa-envelope">بريد إلكتروني</option>
+                        <option value="fas fa-link">رابط عام</option>
+                    </select>
+                    <input type="url" id="sSocSnapchat" placeholder="الرابط...">
                 </div>
-                <div class="settings-row">
-                    <label><i class="fab fa-whatsapp"></i>WhatsApp</label>
-                    <input type="url" id="sSocWhatsapp" placeholder="https://wa.me/...">
+
+                <div class="soc-row">
+                    <div class="soc-icon-preview" id="prevWhatsapp"><i class="fab fa-whatsapp"></i></div>
+                    <select class="soc-icon-select" id="sSocWhatsappIcon" onchange="updateSocPreview('Whatsapp')">
+                        <option value="fab fa-instagram">Instagram</option>
+                        <option value="fab fa-snapchat">Snapchat</option>
+                        <option value="fab fa-whatsapp">WhatsApp</option>
+                        <option value="fab fa-facebook">Facebook</option>
+                        <option value="fab fa-tiktok">TikTok</option>
+                        <option value="fab fa-x-twitter">X (Twitter)</option>
+                        <option value="fab fa-youtube">YouTube</option>
+                        <option value="fab fa-telegram">Telegram</option>
+                        <option value="fab fa-linkedin">LinkedIn</option>
+                        <option value="fab fa-threads">Threads</option>
+                        <option value="fab fa-pinterest">Pinterest</option>
+                        <option value="fas fa-location-dot">Google Maps</option>
+                        <option value="fas fa-globe">موقع إلكتروني</option>
+                        <option value="fas fa-phone">هاتف</option>
+                        <option value="fas fa-envelope">بريد إلكتروني</option>
+                        <option value="fas fa-link">رابط عام</option>
+                    </select>
+                    <input type="url" id="sSocWhatsapp" placeholder="الرابط...">
                 </div>
-                <div class="settings-row">
-                    <label><i class="fab fa-facebook"></i>Facebook</label>
-                    <input type="url" id="sSocFacebook" placeholder="https://facebook.com/...">
+
+                <div class="soc-row">
+                    <div class="soc-icon-preview" id="prevFacebook"><i class="fab fa-facebook"></i></div>
+                    <select class="soc-icon-select" id="sSocFacebookIcon" onchange="updateSocPreview('Facebook')">
+                        <option value="fab fa-instagram">Instagram</option>
+                        <option value="fab fa-snapchat">Snapchat</option>
+                        <option value="fab fa-whatsapp">WhatsApp</option>
+                        <option value="fab fa-facebook">Facebook</option>
+                        <option value="fab fa-tiktok">TikTok</option>
+                        <option value="fab fa-x-twitter">X (Twitter)</option>
+                        <option value="fab fa-youtube">YouTube</option>
+                        <option value="fab fa-telegram">Telegram</option>
+                        <option value="fab fa-linkedin">LinkedIn</option>
+                        <option value="fab fa-threads">Threads</option>
+                        <option value="fab fa-pinterest">Pinterest</option>
+                        <option value="fas fa-location-dot">Google Maps</option>
+                        <option value="fas fa-globe">موقع إلكتروني</option>
+                        <option value="fas fa-phone">هاتف</option>
+                        <option value="fas fa-envelope">بريد إلكتروني</option>
+                        <option value="fas fa-link">رابط عام</option>
+                    </select>
+                    <input type="url" id="sSocFacebook" placeholder="الرابط...">
                 </div>
-                <div class="settings-row">
-                    <label><i class="fab fa-tiktok"></i>TikTok</label>
-                    <input type="url" id="sSocTiktok" placeholder="https://tiktok.com/...">
+
+                <div class="soc-row">
+                    <div class="soc-icon-preview" id="prevTiktok"><i class="fab fa-tiktok"></i></div>
+                    <select class="soc-icon-select" id="sSocTiktokIcon" onchange="updateSocPreview('Tiktok')">
+                        <option value="fab fa-instagram">Instagram</option>
+                        <option value="fab fa-snapchat">Snapchat</option>
+                        <option value="fab fa-whatsapp">WhatsApp</option>
+                        <option value="fab fa-facebook">Facebook</option>
+                        <option value="fab fa-tiktok">TikTok</option>
+                        <option value="fab fa-x-twitter">X (Twitter)</option>
+                        <option value="fab fa-youtube">YouTube</option>
+                        <option value="fab fa-telegram">Telegram</option>
+                        <option value="fab fa-linkedin">LinkedIn</option>
+                        <option value="fab fa-threads">Threads</option>
+                        <option value="fab fa-pinterest">Pinterest</option>
+                        <option value="fas fa-location-dot">Google Maps</option>
+                        <option value="fas fa-globe">موقع إلكتروني</option>
+                        <option value="fas fa-phone">هاتف</option>
+                        <option value="fas fa-envelope">بريد إلكتروني</option>
+                        <option value="fas fa-link">رابط عام</option>
+                    </select>
+                    <input type="url" id="sSocTiktok" placeholder="الرابط...">
                 </div>
-                <div class="settings-row">
-                    <label><i class="fas fa-location-dot"></i>Google Maps</label>
-                    <input type="url" id="sSocGooglemaps" placeholder="https://maps.google.com/...">
+
+                <div class="soc-row">
+                    <div class="soc-icon-preview" id="prevGooglemaps"><i class="fas fa-location-dot"></i></div>
+                    <select class="soc-icon-select" id="sSocGooglemapsIcon" onchange="updateSocPreview('Googlemaps')">
+                        <option value="fab fa-instagram">Instagram</option>
+                        <option value="fab fa-snapchat">Snapchat</option>
+                        <option value="fab fa-whatsapp">WhatsApp</option>
+                        <option value="fab fa-facebook">Facebook</option>
+                        <option value="fab fa-tiktok">TikTok</option>
+                        <option value="fab fa-x-twitter">X (Twitter)</option>
+                        <option value="fab fa-youtube">YouTube</option>
+                        <option value="fab fa-telegram">Telegram</option>
+                        <option value="fab fa-linkedin">LinkedIn</option>
+                        <option value="fab fa-threads">Threads</option>
+                        <option value="fab fa-pinterest">Pinterest</option>
+                        <option value="fas fa-location-dot">Google Maps</option>
+                        <option value="fas fa-globe">موقع إلكتروني</option>
+                        <option value="fas fa-phone">هاتف</option>
+                        <option value="fas fa-envelope">بريد إلكتروني</option>
+                        <option value="fas fa-link">رابط عام</option>
+                    </select>
+                    <input type="url" id="sSocGooglemaps" placeholder="الرابط...">
                 </div>
+
             </div>
 
             <button class="settings-save-btn" onclick="saveSettings()">
@@ -1285,6 +1434,19 @@
             document.getElementById('sSocFacebook').value   = s.social_facebook  || '';
             document.getElementById('sSocTiktok').value     = s.social_tiktok    || '';
             document.getElementById('sSocGooglemaps').value = s.social_googlemaps|| '';
+            // Load social icons
+            const socSlots = ['Instagram','Snapchat','Whatsapp','Facebook','Tiktok','Googlemaps'];
+            const socDefaults = {
+                Instagram:'fab fa-instagram', Snapchat:'fab fa-snapchat',
+                Whatsapp:'fab fa-whatsapp',   Facebook:'fab fa-facebook',
+                Tiktok:'fab fa-tiktok',       Googlemaps:'fas fa-location-dot'
+            };
+            socSlots.forEach(slot => {
+                const key = 'social_' + slot.toLowerCase() + '_icon';
+                const iconVal = s[key] || socDefaults[slot];
+                const sel = document.getElementById('sSoc' + slot + 'Icon');
+                if (sel) { sel.value = iconVal; updateSocPreview(slot); }
+            });
             // Load colors
             const primary = s.primary_color || '#1a5252';
             const accent  = s.accent_color  || '#E8813A';
@@ -1321,6 +1483,12 @@
                     social_facebook:   document.getElementById('sSocFacebook').value.trim(),
                     social_tiktok:     document.getElementById('sSocTiktok').value.trim(),
                     social_googlemaps: document.getElementById('sSocGooglemaps').value.trim(),
+                    social_instagram_icon:  document.getElementById('sSocInstagramIcon').value,
+                    social_snapchat_icon:   document.getElementById('sSocSnapchatIcon').value,
+                    social_whatsapp_icon:   document.getElementById('sSocWhatsappIcon').value,
+                    social_facebook_icon:   document.getElementById('sSocFacebookIcon').value,
+                    social_tiktok_icon:     document.getElementById('sSocTiktokIcon').value,
+                    social_googlemaps_icon: document.getElementById('sSocGooglemapsIcon').value,
                 })
             });
             msg.textContent = '✓ تم حفظ الإعدادات بنجاح';
@@ -1473,6 +1641,14 @@
         } catch(e) {
             container.innerHTML = `<div class="no-reviews-msg"><i class="fas fa-triangle-exclamation"></i>خطأ في تحميل الإحصائيات</div>`;
         }
+    }
+
+    /* ── SOCIAL ICON PREVIEW ── */
+    function updateSocPreview(slot) {
+        const sel  = document.getElementById('sSoc' + slot + 'Icon');
+        const prev = document.getElementById('prev' + slot);
+        if (!sel || !prev) return;
+        prev.querySelector('i').className = sel.value;
     }
 
     /* ── THEME COLORS ── */

@@ -271,19 +271,32 @@
             document.title = name;
             if (s.subtitle) document.getElementById('subtitleEl').textContent = s.subtitle;
 
-            const social = {
-                instagram: s.social_instagram,
-                snapchat:  s.social_snapchat,
-                googlemaps: s.social_googlemaps,
-                whatsapp:  s.social_whatsapp,
-                tiktok:    s.social_tiktok,
-                facebook:  s.social_facebook,
+            const socDefaults = {
+                instagram:  'fab fa-instagram',
+                snapchat:   'fab fa-snapchat',
+                googlemaps: 'fas fa-location-dot',
+                whatsapp:   'fab fa-whatsapp',
+                tiktok:     'fab fa-tiktok',
+                facebook:   'fab fa-facebook',
             };
-            Object.entries(social).forEach(([key, url]) => {
+            const social = {
+                instagram:  { url: s.social_instagram,  icon: s.social_instagram_icon },
+                snapchat:   { url: s.social_snapchat,   icon: s.social_snapchat_icon  },
+                googlemaps: { url: s.social_googlemaps, icon: s.social_googlemaps_icon},
+                whatsapp:   { url: s.social_whatsapp,   icon: s.social_whatsapp_icon  },
+                tiktok:     { url: s.social_tiktok,     icon: s.social_tiktok_icon    },
+                facebook:   { url: s.social_facebook,   icon: s.social_facebook_icon  },
+            };
+            Object.entries(social).forEach(([key, { url, icon }]) => {
                 const el = document.getElementById('lnk-' + key);
-                if (el) {
-                    if (url) { el.href = url; el.classList.remove('hidden'); }
-                    else { el.classList.add('hidden'); }
+                if (!el) return;
+                if (url) {
+                    el.href = url;
+                    el.classList.remove('hidden');
+                    const iconClass = (icon && icon.trim()) ? icon.trim() : socDefaults[key];
+                    el.querySelector('i').className = iconClass;
+                } else {
+                    el.classList.add('hidden');
                 }
             });
         } catch (e) {}
