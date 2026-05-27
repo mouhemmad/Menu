@@ -9,6 +9,13 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Tenor+Sans&display=swap" rel="stylesheet">
     <style>
+        :root {
+            --primary: #1a5252;
+            --primary-dark: #154040;
+            --accent: #E8813A;
+            --accent-dark: #cf6d2a;
+            --bg: #f5f5f5;
+        }
         @font-face {
             font-family: 'Graphik';
             src: url('/fonts/GraphikArabic-Bold.woff2') format('woff2');
@@ -62,7 +69,7 @@
         .no-video-bg {
             position: absolute;
             inset: 0;
-            background: linear-gradient(160deg, #0e2a2a 0%, #1a5252 45%, #0a1a1a 100%);
+            background: linear-gradient(160deg, #0e2a2a 0%, var(--primary) 45%, #0a1a1a 100%);
             z-index: 0;
         }
 
@@ -118,12 +125,12 @@
             font-weight: 600;
             font-family: 'Graphik', inherit;
             transition: all 0.2s ease;
-            background: #E8813A;
+            background: var(--accent);
             color: #fff;
             letter-spacing: 0.5px;
         }
 
-        .lang-btn:active { transform: scale(0.97); background: #cf6d2a; }
+        .lang-btn:active { transform: scale(0.97); background: var(--accent-dark); }
 
         .restaurant-name {
             font-size: 2.6rem;
@@ -151,7 +158,7 @@
             transition: color 0.2s, transform 0.2s;
         }
 
-        .social-row a:hover { color: #E8813A; transform: scale(1.1); }
+        .social-row a:hover { color: var(--accent); transform: scale(1.1); }
         .social-row a.hidden { display: none; }
 
         .powered-by {
@@ -192,7 +199,7 @@
         .powered-by-text span:last-child {
             font-size: 0.78rem;
             font-weight: 700;
-            color: #E8813A;
+            color: var(--accent);
             letter-spacing: 0.5px;
         }
     </style>
@@ -233,6 +240,22 @@
 </div>
 
 <script>
+    function shadeColor(hex, pct) {
+        hex = hex.replace('#','');
+        if (hex.length===3) hex=hex.split('').map(c=>c+c).join('');
+        const num=parseInt(hex,16),t=pct<0?0:255,p=Math.abs(pct)/100;
+        const r=Math.round((num>>16)*(1-p)+t*p);
+        const g=Math.round(((num>>8)&0xff)*(1-p)+t*p);
+        const b=Math.round((num&0xff)*(1-p)+t*p);
+        return '#'+[r,g,b].map(v=>v.toString(16).padStart(2,'0')).join('');
+    }
+    function applyThemeColors(s) {
+        const r = document.documentElement;
+        if (s.primary_color) { r.style.setProperty('--primary', s.primary_color); r.style.setProperty('--primary-dark', shadeColor(s.primary_color,-15)); }
+        if (s.accent_color)  { r.style.setProperty('--accent',  s.accent_color);  r.style.setProperty('--accent-dark',  shadeColor(s.accent_color,-15)); }
+        if (s.bg_color)      r.style.setProperty('--bg', s.bg_color);
+    }
+
     function goMenu(lang) {
         localStorage.setItem('lang', lang);
         window.location.href = '/menu';
@@ -246,6 +269,7 @@
             ]);
             const s = await settingsRes.json();
             const v = await videoRes.json();
+            applyThemeColors(s);
 
             if (v.hasVideo && v.videoUrl) {
                 const vid = document.getElementById('bg-video');

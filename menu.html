@@ -9,6 +9,13 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Tenor+Sans&display=swap" rel="stylesheet">
     <style>
+        :root {
+            --primary: #1a5252;
+            --primary-dark: #154040;
+            --accent: #E8813A;
+            --accent-dark: #cf6d2a;
+            --bg: #f5f5f5;
+        }
         @font-face { font-family:'Graphik'; src:url('/fonts/GraphikArabic-Bold.woff2') format('woff2'); font-weight:700; }
         @font-face { font-family:'Graphik'; src:url('/fonts/GraphikArabic-SemiBold.woff2') format('woff2'); font-weight:600; }
         @font-face { font-family:'Graphik'; src:url('/fonts/GraphikArabic-Medium.woff2') format('woff2'); font-weight:500; }
@@ -24,7 +31,7 @@
         }
 
         .menu-header {
-            background: #1a5252;
+            background: var(--primary);
             padding: 14px 18px;
             position: sticky;
             top: 0;
@@ -107,7 +114,7 @@
 
         .cat-icon-wrap i { font-size: 1.6rem; color: #888; transition: color 0.2s; }
 
-        .category-item.active .cat-icon-wrap { background: #E8813A; box-shadow: 0 4px 12px rgba(232,129,58,0.35); }
+        .category-item.active .cat-icon-wrap { background: var(--accent); box-shadow: 0 4px 12px rgba(232,129,58,0.35); }
         .category-item.active .cat-icon-wrap i { color: #fff; }
 
         .cat-label {
@@ -116,7 +123,7 @@
             white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
         }
 
-        .category-item.active .cat-label { color: #E8813A; font-weight: 700; }
+        .category-item.active .cat-label { color: var(--accent); font-weight: 700; }
 
         .section-title {
             text-align: center;
@@ -166,7 +173,7 @@
         }
 
         .card-info {
-            background: #E8813A;
+            background: var(--accent);
             padding: 10px 12px 10px;
             flex: 1;
             display: flex;
@@ -219,7 +226,7 @@
             border-radius: 50%;
             border: none;
             background: rgba(255,255,255,0.9);
-            color: #E8813A;
+            color: var(--accent);
             font-size: 1.1rem;
             font-weight: 700;
             cursor: pointer;
@@ -273,18 +280,18 @@
 
         .modal-body { padding: 20px 20px 0; overflow-y: auto; }
         .modal-name { font-size: 1.3rem; font-weight: 700; color: #1a1a1a; text-align: right; }
-        .modal-price { font-size: 1rem; color: #E8813A; font-weight: 600; margin-top: 4px; text-align: right; }
+        .modal-price { font-size: 1rem; color: var(--accent); font-weight: 600; margin-top: 4px; text-align: right; }
         .modal-desc { font-size: 0.9rem; color: #666; line-height: 1.6; margin-top: 10px; text-align: right; }
 
         .modal-footer { padding: 16px 20px 24px; }
 
         .add-btn {
             width: 100%; padding: 16px;
-            background: #E8813A; color: #fff; border: none;
+            background: var(--accent); color: #fff; border: none;
             border-radius: 14px; font-size: 1rem; font-weight: 700;
             font-family: inherit; cursor: pointer; transition: background 0.2s;
         }
-        .add-btn:active { background: #cf6d2a; }
+        .add-btn:active { background: var(--accent-dark); }
 
         /* EMPTY / LOADING */
         .state-msg { grid-column: 1 / -1; text-align: center; padding: 60px 20px; color: #999; font-size: 1rem; }
@@ -298,7 +305,7 @@
             border: 1.5px solid #ddd; font-size: 0.95rem;
             font-family: inherit; outline: none; direction: rtl;
         }
-        .search-input:focus { border-color: #E8813A; }
+        .search-input:focus { border-color: var(--accent); }
 
         /* CART FAB */
         .cart-fab {
@@ -306,7 +313,7 @@
             bottom: 24px;
             left: 50%;
             transform: translateX(-50%);
-            background: #1a5252;
+            background: var(--primary);
             color: #fff;
             border: none;
             padding: 14px 24px;
@@ -328,7 +335,7 @@
 
         .cart-fab-left { display: flex; align-items: center; gap: 8px; }
         .cart-fab-count {
-            background: #E8813A;
+            background: var(--accent);
             color: #fff;
             font-size: 0.75rem;
             font-weight: 800;
@@ -347,7 +354,7 @@
             position: fixed;
             bottom: 24px;
             right: 16px;
-            background: #E8813A;
+            background: var(--accent);
             color: #fff;
             border: none;
             padding: 12px 16px;
@@ -365,7 +372,7 @@
             white-space: nowrap;
             transition: background 0.2s;
         }
-        .float-rate-btn:active { background: #cf6d2a; }
+        .float-rate-btn:active { background: var(--accent-dark); }
 
         /* CART DRAWER */
         .cart-overlay {
@@ -424,7 +431,7 @@
 
         .cart-item-info { flex: 1; min-width: 0; }
         .cart-item-name { font-size: 0.88rem; font-weight: 700; color: #1a1a1a; }
-        .cart-item-price { font-size: 0.8rem; color: #E8813A; font-weight: 600; margin-top: 2px; }
+        .cart-item-price { font-size: 0.8rem; color: var(--accent); font-weight: 600; margin-top: 2px; }
 
         .cart-item-controls {
             display: flex; align-items: center; gap: 8px; flex-shrink: 0;
@@ -437,7 +444,7 @@
             cursor: pointer; display: flex; align-items: center; justify-content: center;
             transition: all 0.15s;
         }
-        .qty-btn:hover { border-color: #E8813A; color: #E8813A; }
+        .qty-btn:hover { border-color: var(--accent); color: var(--accent); }
 
         .qty-num { font-size: 0.9rem; font-weight: 700; min-width: 20px; text-align: center; }
 
@@ -504,7 +511,7 @@
             letter-spacing: 1px; text-transform: uppercase;
         }
         .powered-by-menu-text span:last-child {
-            font-size: 0.78rem; font-weight: 700; color: #1a5252; letter-spacing: 0.5px;
+            font-size: 0.78rem; font-weight: 700; color: var(--primary); letter-spacing: 0.5px;
         }
     </style>
 </head>
@@ -593,6 +600,22 @@
 </div>
 
 <script>
+    function shadeColor(hex, pct) {
+        hex = hex.replace('#','');
+        if (hex.length===3) hex=hex.split('').map(c=>c+c).join('');
+        const num=parseInt(hex,16),t=pct<0?0:255,p=Math.abs(pct)/100;
+        const r=Math.round((num>>16)*(1-p)+t*p);
+        const g=Math.round(((num>>8)&0xff)*(1-p)+t*p);
+        const b=Math.round((num&0xff)*(1-p)+t*p);
+        return '#'+[r,g,b].map(v=>v.toString(16).padStart(2,'0')).join('');
+    }
+    function applyThemeColors(s) {
+        const root = document.documentElement;
+        if (s.primary_color) { root.style.setProperty('--primary', s.primary_color); root.style.setProperty('--primary-dark', shadeColor(s.primary_color,-15)); }
+        if (s.accent_color)  { root.style.setProperty('--accent',  s.accent_color);  root.style.setProperty('--accent-dark',  shadeColor(s.accent_color,-15)); }
+        if (s.bg_color)      { root.style.setProperty('--bg', s.bg_color); document.body.style.background = s.bg_color; }
+    }
+
     let allItems = [];
     let categoryIconMap = { 'الكل': 'fa-border-all' };
     let activeCategory = 'الكل';
@@ -638,6 +661,7 @@
             const cats = await catsRes.json();
             siteSettings = await settingsRes.json();
             cats.forEach(c => { categoryIconMap[c.name] = c.icon; });
+            applyThemeColors(siteSettings);
             applyLang();
             buildCategories();
             renderItems();

@@ -115,7 +115,8 @@ app.get('/api/menu', (req, res) => {
 
 app.get('/api/public-settings', (req, res) => {
     const keys = ['name_ar', 'name_en', 'subtitle', 'social_instagram', 'social_snapchat',
-                  'social_whatsapp', 'social_facebook', 'social_tiktok', 'social_googlemaps'];
+                  'social_whatsapp', 'social_facebook', 'social_tiktok', 'social_googlemaps',
+                  'primary_color', 'accent_color', 'bg_color'];
     const result = {};
     keys.forEach(k => {
         const row = queryOne('SELECT value FROM settings WHERE key = ?', [k]);
@@ -231,7 +232,8 @@ app.put('/api/admin/credentials', auth, (req, res) => {
 
 app.post('/api/admin/settings', auth, (req, res) => {
     const allowed = ['name_ar', 'name_en', 'subtitle', 'social_instagram', 'social_snapchat',
-                     'social_whatsapp', 'social_facebook', 'social_tiktok', 'social_googlemaps'];
+                     'social_whatsapp', 'social_facebook', 'social_tiktok', 'social_googlemaps',
+                     'primary_color', 'accent_color', 'bg_color'];
     Object.entries(req.body).forEach(([k, v]) => {
         if (allowed.includes(k)) run('INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)', [k, v]);
     });
