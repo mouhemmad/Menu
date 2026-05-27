@@ -6,3 +6,9 @@ id = "B8Qpt_Lar9Lp6eOELzRjH"
 uri = "file://menuify-project.zip"
 type = "unspecified"
 title = "Menuify - Project Files"
+
+[[outputs]]
+id = "vjeHFKA6kjQncAxCeDk4_"
+uri = "file://menuify-code.zip"
+type = "unspecified"
+title = "Menuify - Source Code"
