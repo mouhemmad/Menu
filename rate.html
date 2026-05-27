@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl" id="htmlRoot">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>قيّم تجربتك</title>
+    <title id="pageTitle">قيّم تجربتك</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
     <style>
         :root {
@@ -249,22 +249,22 @@
 <body>
 
 <button class="back-btn" onclick="history.back()">
-    <i class="fas fa-arrow-right"></i>
-    رجوع
+    <i class="fas fa-arrow-right" id="backIcon"></i>
+    <span id="txtBack">رجوع</span>
 </button>
 
 <div class="card">
     <div id="formView">
         <div class="card-header">
             <div class="emoji-icon">⭐</div>
-            <h2>قيّم تجربتك معنا</h2>
-            <p>رأيك يهمنا ويساعدنا على التطوير</p>
+            <h2 id="txtTitle">قيّم تجربتك معنا</h2>
+            <p id="txtSubtitle">رأيك يهمنا ويساعدنا على التطوير</p>
         </div>
 
         <div class="rating-group" id="grp-food">
             <div class="rating-group-label">
                 <div class="icon-wrap icon-food"><i class="fas fa-utensils"></i></div>
-                <span>جودة الطعام</span>
+                <span id="txtFood">جودة الطعام</span>
             </div>
             <div class="stars-row" id="stars-food"></div>
         </div>
@@ -272,7 +272,7 @@
         <div class="rating-group" id="grp-staff">
             <div class="rating-group-label">
                 <div class="icon-wrap icon-staff"><i class="fas fa-user-tie"></i></div>
-                <span>الموظفين</span>
+                <span id="txtStaff">الموظفين</span>
             </div>
             <div class="stars-row" id="stars-staff"></div>
         </div>
@@ -280,7 +280,7 @@
         <div class="rating-group" id="grp-service">
             <div class="rating-group-label">
                 <div class="icon-wrap icon-service"><i class="fas fa-bell-concierge"></i></div>
-                <span>سرعة الخدمة</span>
+                <span id="txtService">سرعة الخدمة</span>
             </div>
             <div class="stars-row" id="stars-service"></div>
         </div>
@@ -288,30 +288,33 @@
         <div class="rating-group" id="grp-clean">
             <div class="rating-group-label">
                 <div class="icon-wrap icon-clean"><i class="fas fa-spray-can-sparkles"></i></div>
-                <span>النظافة والأجواء</span>
+                <span id="txtClean">النظافة والأجواء</span>
             </div>
             <div class="stars-row" id="stars-clean"></div>
         </div>
 
         <hr class="divider">
 
-        <label class="comment-label"><i class="fas fa-comment-dots" style="color:#E8813A;margin-left:6px;"></i>ملاحظاتك (اختياري)</label>
+        <label class="comment-label">
+            <i class="fas fa-comment-dots" style="color:var(--accent);margin-inline-end:6px;"></i>
+            <span id="txtCommentLabel">ملاحظاتك (اختياري)</span>
+        </label>
         <textarea class="comment-box" id="commentBox" rows="3" placeholder="اكتب ملاحظاتك هنا..."></textarea>
 
         <button class="submit-btn" id="submitBtn" onclick="submitReview()">
             <i class="fas fa-paper-plane"></i>
-            إرسال التقييم
+            <span id="txtSubmit">إرسال التقييم</span>
         </button>
         <div class="error-msg" id="errorMsg">يرجى تقييم جميع الخيارات قبل الإرسال</div>
     </div>
 
     <div class="success-screen" id="successView">
         <div class="big-check">🎉</div>
-        <h3>شكراً لك!</h3>
-        <p>تقييمك وصلنا وسيساعدنا على تقديم خدمة أفضل</p>
+        <h3 id="txtThankYou">شكراً لك!</h3>
+        <p id="txtThankDesc">تقييمك وصلنا وسيساعدنا على تقديم خدمة أفضل</p>
         <a href="/menu" class="back-menu-btn">
-            <i class="fas fa-arrow-right"></i>
-            العودة للقائمة
+            <i class="fas fa-arrow-right" id="backMenuIcon"></i>
+            <span id="txtBackMenu">العودة للقائمة</span>
         </a>
     </div>
 </div>
@@ -334,6 +337,85 @@
     }
     // Fetch and apply theme colors
     fetch('/api/public-settings').then(r=>r.json()).then(applyThemeColors).catch(()=>{});
+
+    /* ── i18n ── */
+    const i18n = {
+        ar: {
+            pageTitle:    'قيّم تجربتك',
+            back:         'رجوع',
+            title:        'قيّم تجربتك معنا',
+            subtitle:     'رأيك يهمنا ويساعدنا على التطوير',
+            food:         'جودة الطعام',
+            staff:        'الموظفين',
+            service:      'سرعة الخدمة',
+            clean:        'النظافة والأجواء',
+            commentLabel: 'ملاحظاتك (اختياري)',
+            commentPH:    'اكتب ملاحظاتك هنا...',
+            submit:       'إرسال التقييم',
+            sending:      'جاري الإرسال...',
+            error:        'يرجى تقييم جميع الخيارات قبل الإرسال',
+            netError:     'حدث خطأ، حاول مجدداً',
+            thankYou:     'شكراً لك!',
+            thankDesc:    'تقييمك وصلنا وسيساعدنا على تقديم خدمة أفضل',
+            backMenu:     'العودة للقائمة',
+            dir:          'rtl', lang: 'ar'
+        },
+        en: {
+            pageTitle:    'Rate Your Experience',
+            back:         'Back',
+            title:        'Rate Your Experience',
+            subtitle:     'Your feedback helps us improve',
+            food:         'Food Quality',
+            staff:        'Staff',
+            service:      'Service Speed',
+            clean:        'Cleanliness & Atmosphere',
+            commentLabel: 'Comments (optional)',
+            commentPH:    'Write your comments here...',
+            submit:       'Submit Review',
+            sending:      'Sending...',
+            error:        'Please rate all options before submitting',
+            netError:     'An error occurred, please try again',
+            thankYou:     'Thank you!',
+            thankDesc:    'We received your review and will use it to improve our service',
+            backMenu:     'Back to Menu',
+            dir:          'ltr', lang: 'en'
+        }
+    };
+
+    const currentLang = localStorage.getItem('lang') === 'en' ? 'en' : 'ar';
+    const t = i18n[currentLang];
+
+    function applyLang() {
+        const html = document.getElementById('htmlRoot');
+        html.setAttribute('dir', t.dir);
+        html.setAttribute('lang', t.lang);
+        document.getElementById('pageTitle').textContent      = t.pageTitle;
+        document.getElementById('txtBack').textContent        = t.back;
+        document.getElementById('txtTitle').textContent       = t.title;
+        document.getElementById('txtSubtitle').textContent    = t.subtitle;
+        document.getElementById('txtFood').textContent        = t.food;
+        document.getElementById('txtStaff').textContent       = t.staff;
+        document.getElementById('txtService').textContent     = t.service;
+        document.getElementById('txtClean').textContent       = t.clean;
+        document.getElementById('txtCommentLabel').textContent= t.commentLabel;
+        document.getElementById('commentBox').placeholder     = t.commentPH;
+        document.getElementById('txtSubmit').textContent      = t.submit;
+        document.getElementById('errorMsg').textContent       = t.error;
+        document.getElementById('txtThankYou').textContent    = t.thankYou;
+        document.getElementById('txtThankDesc').textContent   = t.thankDesc;
+        document.getElementById('txtBackMenu').textContent    = t.backMenu;
+        // Flip back arrow for LTR
+        const backIcon     = document.getElementById('backIcon');
+        const backMenuIcon = document.getElementById('backMenuIcon');
+        if (t.lang === 'en') {
+            backIcon.className     = 'fas fa-arrow-left';
+            backMenuIcon.className = 'fas fa-arrow-left';
+        } else {
+            backIcon.className     = 'fas fa-arrow-right';
+            backMenuIcon.className = 'fas fa-arrow-right';
+        }
+    }
+    applyLang();
 
     const groups = ['food', 'staff', 'service', 'clean'];
     const ratings = { food: 0, staff: 0, service: 0, clean: 0 };
@@ -383,7 +465,7 @@
 
         const btn = document.getElementById('submitBtn');
         btn.disabled = true;
-        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> جاري الإرسال...';
+        btn.innerHTML = `<i class="fas fa-spinner fa-spin"></i> ${t.sending}`;
 
         try {
             const res = await fetch('/api/reviews', {
@@ -402,8 +484,8 @@
             document.getElementById('successView').style.display = 'block';
         } catch (e) {
             btn.disabled = false;
-            btn.innerHTML = '<i class="fas fa-paper-plane"></i> إرسال التقييم';
-            errorMsg.textContent = 'حدث خطأ، حاول مجدداً';
+            btn.innerHTML = `<i class="fas fa-paper-plane"></i> ${t.submit}`;
+            errorMsg.textContent = t.netError;
             errorMsg.style.display = 'block';
         }
     }
